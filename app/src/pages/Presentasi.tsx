@@ -40,7 +40,7 @@ export default function Presentasi() {
   const k = data.kpi;
   const m = data.model;
   const best: Eval = m.evaluasi.find((e: Eval) => e.model === m.terbaik);
-  const top: { id: string; jenjang: string; kelas: string; mapel: string; risiko: number }[] = [...data.students].sort((a: { risiko: number }, b: { risiko: number }) => b.risiko - a.risiko).slice(0, 4);
+  const top: { id: string; jenjang: string; kelas: string; mapel: string; risiko: number }[] = [...data.students].sort((a: { risiko: number }, b: { risiko: number }) => b.risiko - a.risiko).slice(0, 6);
 
   const slides = [
     <section key={0} className="slide slide-hero" aria-roledescription="slide" aria-label={`Slide 1 dari ${TOTAL}`}>
@@ -49,6 +49,10 @@ export default function Presentasi() {
           <span className="chip"><span className="dot" /> Tugas Proyek Sistem Informasi Cerdas</span>
           <h2 style={{ marginTop: 22 }}>Sinau: <span className="grad-text">Academic Intelligence</span> Dashboard</h2>
           <p className="lead muted" style={{ marginTop: 16 }}>Deteksi dini siswa berisiko dari jejak belajar di LMS, kehadiran, dan peran orang tua.</p>
+        </div>
+        <div className="hero-cta">
+          <button className="btn btn-grad" onClick={() => go(1)}>Mulai presentasi <ArrowRightIcon size={16} /></button>
+          <Link to="/dashboard" className="btn btn-ghost">Buka dashboard</Link>
         </div>
         <div className="hero-meta">
           <div><b className="num">{k.total_siswa}</b><span className="muted sm">siswa dianalisis</span></div>
@@ -62,7 +66,7 @@ export default function Presentasi() {
           <span className="faint sm num" style={{ color: "#fff" }}>1 / {TOTAL}</span>
         </div>
         <div style={{ textAlign: "center", padding: "18px 0 6px" }}>
-          <div style={{ fontSize: 56, fontWeight: 500, letterSpacing: "-.04em" }} className="num">{k.risiko_tinggi}<span style={{ fontSize: 18, color: "#a9a5b3" }}> dari {k.total_siswa}</span></div>
+          <div style={{ fontSize: 56, fontWeight: 500, letterSpacing: "-.04em" }} className="num">{k.risiko_tinggi}<span style={{ fontSize: 18, color: "#a9a5b3", marginLeft: 8 }}>dari {k.total_siswa}</span></div>
           <div className="sm" style={{ color: "#a9a5b3" }}>siswa berisiko tinggi</div>
         </div>
         <div className="phone-list">

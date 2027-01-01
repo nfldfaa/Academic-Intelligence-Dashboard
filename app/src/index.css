@@ -302,3 +302,7 @@ img, svg { display: block; }
   .site .hide-sm { display: none; }
   .site .deck-dots { display: none; }
 }
+.site .slide:not(.slide-hero) > h2 { margin-top: auto; }
+.site .slide:not(.slide-hero) > .slide-body { margin-bottom: auto; }
+.site .slide-grid .card { padding: 24px; }
+.site .slide-grid .stat-big { font-size: clamp(36px, 3.6vw, 52px); }

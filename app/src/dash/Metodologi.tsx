@@ -51,8 +51,8 @@ export default function Metodologi() {
 
   const methods: { t: string; tag: string; big: string; unit: string; cap: string; io: [string, ReactNode][] }[] = [
     {
-      t: "Prediksi label nilai", tag: "Regresi logistik", big: fmt(best.cv_acc), unit: "% akurat",
-      cap: `F1 makro ${fmt(best.cv_f1)}%, jauh di atas tebakan dasar ${fmt(m.baseline)}%`,
+      t: "Prediksi label nilai", tag: "Regresi logistik", big: fmt(best.cv_acc, 1), unit: "% akurat",
+      cap: `F1 makro ${fmt(best.cv_f1, 1)}%, jauh di atas tebakan dasar ${fmt(m.baseline, 1)}%`,
       io: [
         ["Masukan", "4 aktivitas LMS, absen, peran dan kepuasan wali, jenjang, kelas, mapel, semester, dan data identitas."],
         ["Proses", "Model mempelajari peluang tiap siswa masuk label Rendah, Sedang, atau Tinggi dari kombinasi fitur."],
@@ -61,8 +61,8 @@ export default function Metodologi() {
       ],
     },
     {
-      t: "Model pembanding", tag: "Decision tree · Random forest", big: fmt(rf.cv_acc), unit: "% RF",
-      cap: `Decision tree ${fmt(dt.cv_acc)}%, random forest ${fmt(rf.cv_acc)}%. Regresi logistik dipilih karena F1 tertinggi dan mudah dijelaskan.`,
+      t: "Model pembanding", tag: "Decision tree · Random forest", big: fmt(rf.cv_acc, 1), unit: "% RF",
+      cap: `Decision tree ${fmt(dt.cv_acc, 1)}%, random forest ${fmt(rf.cv_acc, 1)}%. Regresi logistik dipilih karena F1 tertinggi dan mudah dijelaskan.`,
       io: [
         ["Masukan", "Fitur yang sama dengan model utama."],
         ["Proses", "Decision tree membuat aturan bercabang; random forest menggabungkan 400 pohon."],
@@ -103,11 +103,11 @@ export default function Metodologi() {
   ];
 
   const answers: [string, string][] = [
-    ["Masalah apa yang diselesaikan?", `Sekolah terlambat mengetahui siswa yang tertinggal. ${fmt(k.persen_rendah)}% siswa bernilai Rendah, padahal tanda awalnya (absen berulang, jarang membuka materi) sudah terlihat lebih dulu.`],
+    ["Masalah apa yang diselesaikan?", `Sekolah terlambat mengetahui siswa yang tertinggal. ${fmt(k.persen_rendah, 1)}% siswa bernilai Rendah, padahal tanda awalnya (absen berulang, jarang membuka materi) sudah terlihat lebih dulu.`],
     ["Siapa pengguna utama?", "Wakasek kurikulum, lalu wali kelas dan guru BK yang menjalankan intervensi, serta guru mata pelajaran."],
     ["Data apa yang diperlukan?", "Aktivitas LMS, absen, peran dan kepuasan wali, data akademik (jenjang, kelas, mapel, semester), dan label nilai."],
     ["Informasi apa yang ditampilkan?", "Ringkasan kondisi, 6 KPI bertarget, pola per mapel dan jenjang, daftar siswa berskor risiko, hasil model, segmen, dan rekomendasi."],
-    ["Bagaimana sistem menganalisis?", `Pipeline Python membersihkan data, lalu membandingkan 3 model klasifikasi dan menjalankan K-Means. ${m.terbaik} terpilih dengan akurasi ${fmt(best.cv_acc)}%.`],
+    ["Bagaimana sistem menganalisis?", `Pipeline Python membersihkan data, lalu membandingkan 3 model klasifikasi dan menjalankan K-Means. ${m.terbaik} terpilih dengan akurasi ${fmt(best.cv_acc, 1)}%.`],
     ["Bagaimana sistem merekomendasikan?", "Skor risiko digabung dengan faktor terlemah tiap siswa untuk memilih tindakan, lalu rekomendasi sekolah diurutkan dengan skor prioritas."],
     ["Bagaimana membantu keputusan?", "Wakasek melihat tindakan, bukti, dan dampaknya, lalu menguji skenario di simulasi what-if sebelum memutuskan program."],
   ];

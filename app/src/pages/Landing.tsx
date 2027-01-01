@@ -128,7 +128,7 @@ export default function Landing() {
                 <div style={{ textAlign: "center", padding: "18px 0 6px" }}>
                   <span className="chip" style={{ background: "#1f1e24", borderColor: "#2f2e36", color: "#d9d6e0" }}>Siswa risiko tinggi</span>
                   <div style={{ fontSize: 52, fontWeight: 500, letterSpacing: "-.04em", marginTop: 6 }} className="num">
-                    {k ? k.risiko_tinggi : "–"}<span style={{ fontSize: 18, color: "#a9a5b3" }}> dari {k?.total_siswa ?? "–"}</span>
+                    {k ? k.risiko_tinggi : "–"}<span style={{ fontSize: 18, color: "#a9a5b3", marginLeft: 8 }}>dari {k?.total_siswa ?? "–"}</span>
                   </div>
                 </div>
                 <div className="phone-list">
