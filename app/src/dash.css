@@ -617,3 +617,6 @@
 .app .brand-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: 16px; letter-spacing: 0; }
 .app .bracket { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .app .drawer .bracket { margin-bottom: 4px; }
+.app a { color: inherit; }
+.app :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.app img { display: block; max-width: 100%; }

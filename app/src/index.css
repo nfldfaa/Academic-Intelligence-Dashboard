@@ -197,7 +197,7 @@ img, svg { display: block; }
 /* =========================================================
    LOGIN
    ========================================================= */
-.site .login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+.site.login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
 .site .login-art { border-radius: var(--r-xl); background: var(--grad); color: #fff; padding: 44px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
 .site .login-art h2 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -0.035em; max-width: 460px; }
 .site .login-form { display: flex; align-items: center; justify-content: center; }
@@ -218,7 +218,7 @@ img, svg { display: block; }
 }
 @media (max-width: 900px) {
   .site .grid-3, .site .grid-2 { grid-template-columns: 1fr; }
-  .site .login { grid-template-columns: 1fr; }
+  .site.login { grid-template-columns: 1fr; }
   .site .login-art { min-height: 260px; }
   .site .nav-links { display: none; }
   .site .nav-in .btn-ghost { margin-left: auto; }
@@ -235,7 +235,7 @@ img, svg { display: block; }
 /* =========================================================
    PRESENTASI
    ========================================================= */
-.site .deck { min-height: 100vh; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.site.deck { min-height: 100vh; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .site .deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .site .deck-dots { display: flex; gap: 6px; }
 .site .deck-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--tick-off); transition: width 0.25s; }
