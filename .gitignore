@@ -1,0 +1,6 @@
+node_modules/
+app/dist/
+.vercel
+__pycache__/
+*.pyc
+.DS_Store
