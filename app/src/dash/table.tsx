@@ -144,9 +144,13 @@ export function DataTable<T>({
           <span className="dt-range">{cur * pageSize + 1}–{Math.min(out.length, (cur + 1) * pageSize)} dari {out.length}</span>
           <div className="dt-pages">
             <button onClick={() => setPage(cur - 1)} disabled={cur === 0} aria-label="Halaman sebelumnya"><CaretLeftIcon size={14} weight="bold" /></button>
-            {Array.from({ length: pages }, (_, i) => (
-              <button key={i} onClick={() => setPage(i)} aria-current={i === cur ? "page" : undefined} className={i === cur ? "on" : ""}>{i + 1}</button>
-            ))}
+            {pageList(cur, pages).map((i, k) =>
+              i < 0 ? (
+                <span key={`gap${k}`} className="dt-gap" aria-hidden="true">…</span>
+              ) : (
+                <button key={i} onClick={() => setPage(i)} aria-current={i === cur ? "page" : undefined} aria-label={`Halaman ${i + 1}`} className={i === cur ? "on" : ""}>{i + 1}</button>
+              ),
+            )}
             <button onClick={() => setPage(cur + 1)} disabled={cur >= pages - 1} aria-label="Halaman berikutnya"><CaretRightIcon size={14} weight="bold" /></button>
           </div>
         </nav>
@@ -158,3 +162,18 @@ export function DataTable<T>({
 /** pilihan filter dari nilai unik sebuah kolom */
 export const uniq = <T,>(rows: T[], get: (r: T) => string) =>
   [...new Set(rows.map(get))].sort((a, b) => a.localeCompare(b, "id")).map((v) => ({ value: v, label: v }));
+
+/** Nomor halaman ringkas: 1 … 4 5 6 … 40 (indeks mulai 0, -1 = jeda). */
+export function pageList(cur: number, pages: number): number[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i);
+  const set = new Set([0, pages - 1, cur - 1, cur, cur + 1]);
+  if (cur <= 2) [1, 2, 3].forEach((i) => set.add(i));
+  if (cur >= pages - 3) [pages - 4, pages - 3, pages - 2].forEach((i) => set.add(i));
+  const list = [...set].filter((i) => i >= 0 && i < pages).sort((a, b) => a - b);
+  const out: number[] = [];
+  list.forEach((i, k) => {
+    if (k > 0 && i - list[k - 1] > 1) out.push(-1);
+    out.push(i);
+  });
+  return out;
+}

@@ -254,3 +254,13 @@
 .app .btn-dark { border-radius: 999px; }
 .app .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: var(--body); font-weight: 500; font-size: 14px; cursor: pointer; }
 .app .btn-ghost:hover { border-color: var(--text3, var(--text2)); }
+
+/* paginasi ringkas */
+.app .dt-pager { flex-wrap: nowrap; }
+.app .dt-pages { flex-wrap: nowrap; gap: 6px; align-items: center; }
+.app .dt-pages button { min-width: 34px; height: 34px; padding: 0 10px; border-color: transparent; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.app .dt-pages button:hover:not(:disabled) { border-color: transparent; background: var(--grad-soft); }
+.app .dt-pages button.on { color: #fff; }
+.app .dt-gap { min-width: 20px; text-align: center; color: var(--text3, var(--text2)); font-size: 13px; }
+.app .dt-range { font-family: var(--body); font-size: 13px; color: var(--text2); white-space: nowrap; }
+@media (max-width: 560px) { .app .dt-pager { flex-wrap: wrap; } }
