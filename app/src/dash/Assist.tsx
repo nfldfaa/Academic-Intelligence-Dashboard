@@ -61,7 +61,7 @@ export function SourceNotice() {
         <button className="notice-x" onClick={() => setOpen(false)} aria-label="Tutup informasi">
           <XIcon size={18} />
         </button>
-        <div className="bracket">[ Informasi sumber data ]</div>
+        <div className="bracket">Informasi sumber data</div>
         <h2 id="notice-t" className="display">Data dari <span className="hl">Kaggle</span></h2>
         <p>
           Dashboard ini mengolah <b>Students' Academic Performance Dataset (xAPI-Edu-Data)</b>: jejak belajar siswa di LMS Kalboard 360, kehadiran, dan peran orang tua, dengan label nilai Rendah, Sedang, dan Tinggi.
@@ -107,7 +107,7 @@ export function ExplainDrawer({ open, onClose }: { open: boolean; onClose: () =>
       <aside className={`drawer ${open ? "on" : ""}`} role="dialog" aria-modal="true" aria-label="Penjelasan halaman" aria-hidden={!open} inert={!open || undefined}>
         <header>
           <div>
-            <div className="bracket">[ Penjelasan · {e.komponen} ]</div>
+            <div className="bracket">Penjelasan · {e.komponen}</div>
             <h3 className="display">{e.judul}</h3>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Tutup penjelasan"><XIcon size={18} /></button>

@@ -23,7 +23,7 @@ export function StudentDetail({ s, onClose, acuan }: { s: Student | null; onClos
           <>
             <header>
               <div>
-                <div className="bracket">[ Profil siswa ]</div>
+                <div className="bracket">Profil siswa</div>
                 <h3>{s.id}</h3>
                 <div className="muted" style={{ fontSize: 13 }}>{s.jenjang} kelas {s.kelas} · rombel {s.rombel} · {s.mapel} · semester {s.semester}</div>
               </div>
