@@ -38,7 +38,35 @@ export function contributions(sim: Sim, x: SimInput) {
   return sim.fitur
     .map((f, i) => {
       const v = ((x as Record<string, number>)[f] - sim.mean[i]) / sim.scale[i];
-      return { fitur: f, nama: FEATURE_NAME[f] ?? f, nilai: (sim.coef[iL][i] - sim.coef[iH][i]) * v };
+      return { fitur: f, nama: FEATURE_NAME[f] ?? f, nilai: (sim.coef[iL][i] - sim.coef[iH][i]) * v, arah: v < 0 ? ("rendah" as const) : ("tinggi" as const) };
     })
     .sort((a, b) => Math.abs(b.nilai) - Math.abs(a.nilai));
+}
+
+/** Label faktor yang menaikkan risiko, sesuai arah nilainya (rendah/tinggi, ya/tidak). */
+export function factorLabel(c: { fitur: string; nama: string; arah: "rendah" | "tinggi" }): string {
+  if (c.fitur === "AbsenHigh") return c.arah === "tinggi" ? "Absen > 7 hari" : "Absen 7 hari atau kurang";
+  if (c.fitur === "Survey") return c.arah === "tinggi" ? "Wali mengisi survei" : "Wali tidak mengisi survei";
+  if (c.fitur === "Puas") return c.arah === "tinggi" ? "Wali puas" : "Wali kurang puas";
+  return `${c.nama} ${c.arah}`;
+}
+
+export type ProgramOn = { hadir: boolean; wali: boolean; materi: boolean };
+type SimStudent = Parameters<typeof fromStudent>[0] & { risiko: number };
+
+/** Simulasi dampak program (sama dengan skenario di pipeline): skor utama + selisih skor simulator. */
+export function programImpact(sim: Sim, students: SimStudent[], on: ProgramOn) {
+  let before = 0;
+  let after = 0;
+  students.forEach((s) => {
+    const x = fromStudent(s);
+    const b = riskScore(predict(sim, x));
+    if (on.hadir) x.AbsenHigh = 0;
+    if (on.wali) x.Survey = 1;
+    if (on.materi && x.VisITedResources < 50) x.VisITedResources = Math.min(100, x.VisITedResources + 20);
+    const a = Math.max(0, Math.min(100, s.risiko + (riskScore(predict(sim, x)) - b)));
+    if (s.risiko >= 60) before++;
+    if (s.risiko >= 60 && a < 60) after++;
+  });
+  return { before, after: before - after, keluar: after };
 }

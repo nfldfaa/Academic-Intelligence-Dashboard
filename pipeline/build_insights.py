@@ -409,12 +409,17 @@ def main(src: str, out: str) -> None:
     recs.append(("Keterlibatan LMS", f"Tingkatkan partisipasi kelas {sasaran} siswa pasif",
                  f"{sasaran} siswa mengangkat tangan kurang dari 30 kali, jauh di bawah median siswa Tinggi ({int(ref['raisedhands'])}).",
                  "Beri peran bergilir: presentasi singkat, tanya jawab terarah, dan poin keaktifan.", turun, sasaran))
-    for t in hot_topics[:2]:
+    elig = [x for x in by_topic if x["jumlah"] >= 20]
+    for rank, t in enumerate(hot_topics[:2]):
         m = (df.TopicID == t["nama"])
+        setara = [x["nama"] for x in elig if x["nama"] != t["nama"] and abs(x["persen_L"] - t["persen_L"]) < 0.05]
+        posisi = "tertinggi" if rank == 0 else "tertinggi kedua"
+        if setara:
+            posisi += " (setara " + ", ".join(setara) + ")"
         turun, sasaran = scenario(m & (df.VisITedResources < 50), add_col("VisITedResources", 20))
         rec_masks.append(m)
         recs.append(("Mata pelajaran", f"Remedial dan materi interaktif untuk mapel {t['nama']}",
-                     f"{idn(t['persen_L'])}% siswa {t['nama']} bernilai Rendah ({t['Rendah']} dari {t['jumlah']} siswa), tertinggi di antara mapel dengan minimal 20 siswa.",
+                     f"{idn(t['persen_L'])}% siswa {t['nama']} bernilai Rendah ({t['Rendah']} dari {t['jumlah']} siswa), {posisi} di antara mapel dengan minimal 20 siswa.",
                      f"Tambah sesi remedial mingguan {t['nama']} dan video pendek di LMS untuk topik yang sering gagal.", turun, int(t["Rendah"])))
     unsat = df.Puas == 0
     turun, sasaran = scenario(unsat, set_col("Puas", 1))

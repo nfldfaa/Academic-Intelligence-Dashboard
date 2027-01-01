@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRightIcon, CheckIcon, DownloadSimpleIcon, LightbulbIcon, ListChecksIcon, RocketLaunchIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { downloadCSV, store, useData, type Student } from "../lib";
-import { contributions, fromStudent, predict, riskScore, type SimInput } from "../predict";
+import { contributions, factorLabel, fromStudent, predict, programImpact, riskScore, type ProgramOn, type SimInput } from "../predict";
 import { StudentDetail } from "./Monitoring";
 import { DataTable } from "./table";
 import { Badge, KELAS, num, PageHead, Panel, riskStatus, Seg } from "./ui";
@@ -107,13 +107,27 @@ function Simulator() {
   const lvl = levelOf(risk);
   const label = (Object.entries(p) as [string, number][]).sort((a, b) => b[1] - a[1])[0][0] as "L" | "M" | "H";
   const contrib = contributions(sim, x).filter((c) => c.nilai > 0.05);
-  const safer: SimInput = {
-    ...x,
-    AbsenHigh: 0,
-    VisITedResources: Math.max(x.VisITedResources, acuan["Akses materi"]),
-    raisedhands: Math.max(x.raisedhands, acuan["Angkat tangan"]),
-  };
+  // saran: hanya faktor yang memang masih di bawah acuan yang diubah
+  const changes: string[] = [];
+  const safer: SimInput = { ...x };
+  if (x.AbsenHigh === 1) {
+    safer.AbsenHigh = 0;
+    changes.push("tekan absen ke 7 hari atau kurang");
+  }
+  const lifts: string[] = [];
+  ([["VisITedResources", "Akses materi", "akses materi"], ["raisedhands", "Angkat tangan", "angkat tangan"], ["AnnouncementsView", "Baca pengumuman", "baca pengumuman"], ["Discussion", "Diskusi", "diskusi"]] as [keyof SimInput, string, string][]).forEach(([k, a, t]) => {
+    if (x[k] < acuan[a]) {
+      safer[k] = acuan[a];
+      lifts.push(`${t} ke ${acuan[a]}`);
+    }
+  });
+  if (lifts.length) changes.push(`naikkan ${lifts.join(", ")} (acuan siswa Tinggi)`);
+  if (x.Survey === 0) {
+    safer.Survey = 1;
+    changes.push("ajak wali mengisi survei sekolah");
+  }
   const saferRisk = riskScore(predict(sim, safer));
+  const picked: Student | undefined = CONTOH[from] ? undefined : data.students.find((t: Student) => t.id === from);
   const color = `var(--${lvl === "Tinggi" ? "bad" : lvl === "Sedang" ? "warn" : "good"})`;
 
   return (
@@ -162,6 +176,11 @@ function Simulator() {
           <span className="lbl">Skor risiko</span>
           <span className="v" style={{ color }}>{num(risk)}</span>
           <span><Badge status={riskStatus(lvl)}>Risiko {lvl.toLowerCase()}</Badge></span>
+          {picked && (
+            <span style={{ fontSize: 12.5, opacity: 0.8 }}>
+              Skor {picked.id} di model utama: {num(picked.risiko)}. Simulator memakai 7 faktor yang bisa diubah, jadi angkanya bisa sedikit berbeda.
+            </span>
+          )}
           <div className="meter" style={{ marginTop: 4 }}><i style={{ width: `${risk}%`, background: color }} /></div>
           <div style={{ fontSize: 13, marginTop: 6 }}>
             <span className="lbl">Prediksi label: {KELAS[label]}</span>
@@ -173,17 +192,19 @@ function Simulator() {
             <div style={{ fontSize: 13 }}>
               <span className="lbl">Faktor terbesar yang menaikkan risiko</span>
               <ul>
-                {contrib.slice(0, 3).map((c) => <li key={c.fitur}>{c.nama}{c.fitur === "AbsenHigh" ? "" : c.fitur === "Survey" || c.fitur === "Puas" ? " (tidak)" : " rendah"}</li>)}
+                {contrib.slice(0, 3).map((c) => <li key={c.fitur}>{factorLabel(c)}</li>)}
               </ul>
             </div>
           )}
           <div className="advice">
             <b>Saran: </b>
-            {risk - saferRisk > 5
-              ? `tekan absen ke 7 hari atau kurang, dan naikkan akses materi serta angkat tangan ke acuan siswa Tinggi. Skor risiko turun ke ${num(saferRisk)}.`
-              : risk >= 60
-                ? "risiko tetap tinggi meski kehadiran dan aktivitas naik. Libatkan orang tua dan jadwalkan konseling BK."
-                : "kombinasi ini sudah termasuk aman. Pertahankan pola belajarnya."}
+            {lvl === "Rendah" && risk - saferRisk <= 5
+              ? "kombinasi ini sudah termasuk aman. Pertahankan pola belajarnya."
+              : changes.length && risk - saferRisk > 5
+                ? `${changes.join(", ")}. Skor risiko diperkirakan turun ke ${num(saferRisk)} (${levelOf(saferRisk).toLowerCase()}).`
+                : risk >= 60
+                  ? "aktivitas dan kehadiran sudah di atas acuan, tetapi risiko tetap tinggi. Libatkan orang tua dan jadwalkan konseling BK."
+                  : "aktivitas dan kehadiran sudah di atas acuan. Pantau tiap minggu supaya risikonya tidak naik."}
           </div>
         </div>
       </div>
@@ -199,22 +220,8 @@ const PROGRAMS = [
 
 function Program() {
   const { data } = useData();
-  const [on, setOn] = useState<Record<string, boolean>>({ hadir: true, wali: false, materi: false });
-  const scen = useMemo(() => {
-    let before = 0;
-    let after = 0;
-    data.students.forEach((s: Student) => {
-      const x = fromStudent(s);
-      const b = riskScore(predict(data.simulator, x));
-      if (on.hadir) x.AbsenHigh = 0;
-      if (on.wali) x.Survey = 1;
-      if (on.materi && x.VisITedResources < 50) x.VisITedResources = Math.min(100, x.VisITedResources + 20);
-      const a = Math.max(0, Math.min(100, s.risiko + (riskScore(predict(data.simulator, x)) - b)));
-      if (s.risiko >= 60) before++;
-      if (a >= 60) after++;
-    });
-    return { before, after };
-  }, [data, on]);
+  const [on, setOn] = useState<ProgramOn>({ hadir: true, wali: false, materi: false });
+  const scen = useMemo(() => programImpact(data.simulator, data.students, on), [data, on]);
   const drop = scen.before - scen.after;
   return (
     <Panel title="Simulasi dampak program" sub="Pilih program sekolah, lalu lihat perkiraan jumlah siswa risiko tinggi sebelum dan sesudah" icon={<RocketLaunchIcon size={18} />}
@@ -222,10 +229,10 @@ function Program() {
       <div className="sim">
         <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           {PROGRAMS.map((p) => (
-            <button key={p.k} className="stat kpi-card" aria-pressed={on[p.k]} onClick={() => setOn({ ...on, [p.k]: !on[p.k] })} style={{ minHeight: 0 }}>
+            <button key={p.k} className="stat kpi-card" aria-pressed={on[p.k as keyof ProgramOn]} onClick={() => setOn({ ...on, [p.k]: !on[p.k as keyof ProgramOn] })} style={{ minHeight: 0 }}>
               <div className="top">
                 <span className="lbl">{p.t}</span>
-                <span className="ic">{on[p.k] ? <CheckIcon size={16} weight="bold" /> : null}</span>
+                <span className="ic">{on[p.k as keyof ProgramOn] ? <CheckIcon size={16} weight="bold" /> : null}</span>
               </div>
               <span className="d" style={{ textAlign: "left" }}>{p.d}</span>
             </button>

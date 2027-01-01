@@ -34,7 +34,7 @@ export const EXPLAIN: Explain[] = [
     path: "/dashboard/analisis", judul: "Analisis Cerdas", komponen: "Intelligent Analysis",
     ringkas: "Tiga metode yang mengubah data menjadi informasi: klasifikasi nilai, faktor berpengaruh, dan segmentasi pola belajar.",
     tampil: ["Perbandingan 3 model dan matriks konfusi model terpilih.", "Faktor paling berpengaruh (permutation importance).", "Segmen K-Means beserta profil aktivitasnya."],
-    baca: ["Recall Rendah = persentase siswa bernilai Rendah yang tertangkap model.", "Acuan tanpa model adalah akurasi kalau selalu menebak label terbanyak.", "Segmen dengan keterlibatan rendah hampir selalu berisi siswa bernilai Rendah."],
+    baca: ["Recall Rendah = persentase siswa bernilai Rendah yang tertangkap model.", "Acuan tanpa model adalah akurasi kalau selalu menebak label terbanyak.", "Segmen Kurang terlibat berisi 62% siswa bernilai Rendah, sedangkan segmen Sangat terlibat tidak berisi siswa bernilai Rendah (0%)."],
     jawab: "Seberapa bisa dipercaya prediksinya, dan faktor apa yang paling menentukan?",
   },
   {

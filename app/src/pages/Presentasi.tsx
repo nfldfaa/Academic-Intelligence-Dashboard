@@ -130,8 +130,8 @@ export default function Presentasi() {
     <Slide key={7} n={8} total={TOTAL} eyebrow="Rekomendasi" title="Program kehadiran memberi dampak terbesar.">
       <div className="slide-grid">
         <div className="card grad"><div className="stat-big num">{k.risiko_tinggi}</div><p>siswa berisiko tinggi saat ini</p></div>
-        {data.rekomendasi_sekolah.slice(0, 2).map((r: { judul: string; dasar: string }) => (
-          <div className="card" key={r.judul}><h3 style={{ fontSize: 19 }}>{r.judul}</h3><p className="muted sm" style={{ marginTop: 8 }}>{r.dasar}</p></div>
+        {data.rekomendasi.slice(0, 2).map((r: { id: string; judul: string; dampak: string; skor: number }) => (
+          <div className="card" key={r.id}><span className="faint sm">Skor prioritas {fmt(r.skor, 0)}</span><h3 style={{ fontSize: 19, marginTop: 6 }}>{r.judul}</h3><p className="muted sm" style={{ marginTop: 8 }}>{r.dampak}</p></div>
         ))}
       </div>
       <p className="muted" style={{ marginTop: 18 }}>Tiap siswa berisiko mendapat 1–3 tindakan sesuai faktor terlemahnya, dan daftarnya bisa diunduh.</p>

@@ -59,7 +59,7 @@ function Klasifikasi() {
   return (
     <div className="grid g-2-1">
       <Panel title="Perbandingan model klasifikasi" sub={`Validasi silang 5 lipatan pada 480 siswa, lalu uji pada ${m.uji} siswa yang tidak dipakai melatih`} icon={<TrophyIcon size={18} />}
-        note={`${m.terbaik} dipakai karena F1 makro validasi silangnya tertinggi dan koefisiennya mudah dijelaskan ke guru. Random Forest lebih tinggi di satu data uji, tetapi hasil satu pembagian data kurang stabil dibanding rata-rata 5 lipatan.`}>
+        note={(() => { const rf = m.evaluasi.find((e: Eval) => e.model === "Random Forest"); const lr = m.evaluasi.find((e: Eval) => e.model === m.terbaik); return `${m.terbaik} dipakai karena F1 makro validasi silangnya tertinggi dan koefisiennya mudah dijelaskan ke guru.${rf && lr && rf.test_acc > lr.test_acc ? ` Random Forest lebih tinggi di satu data uji (${num(rf.test_acc, 1)}% vs ${num(lr.test_acc, 1)}%), tetapi hasil satu pembagian data kurang stabil dibanding rata-rata 5 lipatan.` : ""}`; })()}>
         <div className="tbl-wrap" style={{ maxHeight: "none" }}>
           <table className="tbl">
             <thead>
@@ -83,15 +83,15 @@ function Klasifikasi() {
         </div>
       </Panel>
       <Panel title="Matriks konfusi" sub={`${m.terbaik} · ${m.uji} siswa data uji`} icon={<GraphIcon size={18} />}
-        note="Hijau = prediksi benar, merah = salah. Recall Rendah adalah porsi siswa bernilai Rendah yang tertangkap: paling penting untuk deteksi dini.">
+        note={`Baris = label aktual, kolom = label prediksi. Biru = prediksi benar, merah muda = salah. Dari ${m.confusion[0].reduce((a: number, b: number) => a + b, 0)} siswa bernilai Rendah di data uji, ${m.confusion[0][0]} tertangkap (recall ${num(m.recall_L, 0)}%).`}>
         <div style={{ display: "grid", gridTemplateColumns: "92px repeat(3, 1fr)", gap: 6, fontSize: 13 }} role="table" aria-label="Matriks konfusi">
-          <div className="mono" style={{ fontSize: 9.5, color: "var(--text-3)", alignSelf: "end" }}>Aktual / Prediksi</div>
+          <div style={{ fontSize: 11.5, color: "var(--text-3)", alignSelf: "end" }}>Aktual ↓ · Prediksi →</div>
           {m.kelas.map((k: "L" | "M" | "H") => <div key={k} className="mono" style={{ textAlign: "center", color: "var(--text-2)" }}>{KELAS[k]}</div>)}
           {m.confusion.map((row: number[], i: number) => (
             <div key={i} style={{ display: "contents" }}>
               <div className="mono" style={{ color: "var(--text-2)", alignSelf: "center" }}>{KELAS[m.kelas[i] as "L" | "M" | "H"]}</div>
               {row.map((v, j) => (
-                <div key={j} style={{ background: i === j ? "var(--good-soft)" : "var(--bad-soft)", color: i === j ? "var(--good)" : v ? "var(--bad)" : "var(--text-3)", padding: "16px 8px", textAlign: "center", fontFamily: "var(--display)", fontStretch: "125%", fontWeight: 800, fontSize: 20, opacity: 0.55 + (v / cmMax) * 0.45 }}>{v}</div>
+                <div key={j} style={{ background: i === j ? "var(--good-soft)" : "var(--bad-soft)", color: i === j ? "var(--good)" : v ? "var(--bad)" : "var(--text-3)", padding: "16px 8px", textAlign: "center", borderRadius: 14, fontWeight: 500, fontSize: 22, opacity: 0.55 + (v / cmMax) * 0.45 }}>{v}</div>
               ))}
             </div>
           ))}
@@ -115,7 +115,7 @@ function Faktor() {
   return (
     <div className="grid g2">
       <Panel title="Faktor paling berpengaruh" sub="Permutation importance: turunnya F1 saat faktor diacak, poin persen" icon={<ListNumbersIcon size={18} />}
-        note={`Absen lebih dari 7 hari menurunkan F1 paling banyak (${num(m.importance[0].nilai, 1)} poin). Artinya tanpa data kehadiran, model paling kehilangan kemampuan membedakan siswa.`}>
+        note={`${m.importance[0].fitur} menurunkan F1 paling banyak (${num(m.importance[0].nilai, 1)} poin), disusul ${m.importance[1].fitur.toLowerCase()} (${num(m.importance[1].nilai, 1)}) dan ${m.importance[2].fitur.toLowerCase()} (${num(m.importance[2].nilai, 1)}). Artinya tanpa faktor itu, model paling kehilangan kemampuan membedakan siswa.`}>
         <div className="chart" style={{ minHeight: 340 }}>
           <ResponsiveContainer>
             <BarChart data={m.importance.slice(0, 8)} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }}>
