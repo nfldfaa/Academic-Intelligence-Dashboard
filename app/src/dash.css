@@ -620,3 +620,8 @@
 .app a { color: inherit; }
 .app :where(button, input, select, textarea) { font: inherit; color: inherit; }
 .app img { display: block; max-width: 100%; }
+/* Cegah konten melebar melewati layar (tabel lebar, tombol halaman banyak) */
+.app .content { grid-template-columns: minmax(0, 1fr); }
+.app .panel, .app .grid > * { min-width: 0; }
+.app .dt-pager { flex-wrap: wrap; gap: 8px; }
+.app .dt-pages { flex-wrap: wrap; }
