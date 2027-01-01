@@ -77,10 +77,7 @@ export const auth = {
 type Theme = "light" | "dark";
 const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "light", toggle: () => {} });
 export function ThemeProvider({ children, initial }: { children: ReactNode; initial?: Theme }) {
-  const [theme, setTheme] = useState<Theme>(initial ?? (store.get("sinau_theme") === "dark" ? "dark" : "light"));
-  useEffect(() => {
-    store.set("sinau_theme", theme);
-  }, [theme]);
+  const [theme, setTheme] = useState<Theme>(initial ?? "light"); // selalu mulai terang; pilihan gelap berlaku selama sesi
   const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
   return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>;
 }

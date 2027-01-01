@@ -273,3 +273,32 @@ img, svg { display: block; }
 .site .bento > * { height: 100%; }
 .site .bento .card { display: flex; flex-direction: column; justify-content: center; }
 .site .reveal { transform: translateY(12px); }
+
+/* ---------- presentasi bergaya landing ---------- */
+.site[data-theme="dark"] {
+  --bg: #0e0d11; --surface: #17161b; --surface-2: #201f26; --ink: #f4f2f7; --text2: #b3afbd; --text3: #85818f;
+  --line: #2a2830; --tick-off: #2e2c35; --shadow: none; color-scheme: dark;
+  background: var(--bg); color: var(--ink);
+}
+.site.deck { background: var(--bg); color: var(--ink); padding: 18px 24px 16px; }
+.site.deck > * { width: 100%; max-width: 1360px; margin-inline: auto; }
+.site .deck-bar { padding: 4px 0; }
+.site .deck-actions { display: flex; align-items: center; gap: 8px; }
+.site .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: var(--shadow); display: inline-grid; place-items: center; cursor: pointer; color: var(--ink); text-decoration: none; }
+.site .icon-btn:disabled { opacity: 0.4; cursor: default; }
+.site[data-theme="dark"] .icon-btn { border: 1px solid var(--line); }
+.site[data-theme="dark"] .btn-dark { background: #f4f2f7; color: #141318; }
+.site .slide { justify-content: flex-start; min-height: min(74vh, 700px); }
+.site .slide-body { margin-top: 20px; }
+.site .slide-grid .feat { min-height: 0; gap: 10px; }
+.site .slide-grid .feat p { margin: 0; }
+.site .slide-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; padding: 0; background: transparent; box-shadow: none; }
+.site .slide-hero .hero-copy { padding: clamp(28px, 4vw, 48px); }
+.site .slide-hero h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; }
+.site .slide-hero .phone { display: flex; flex-direction: column; }
+.site .slide-hero .p-item { align-items: center; }
+@media (max-width: 900px) {
+  .site .slide-hero { grid-template-columns: 1fr; }
+  .site .hide-sm { display: none; }
+  .site .deck-dots { display: none; }
+}

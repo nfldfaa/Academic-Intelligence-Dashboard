@@ -27,7 +27,7 @@ const cases: [string, RegExp][] = [
   ["/dashboard/analisis", /^Intelligent Analysis$/],
   ["/dashboard/rekomendasi", /^Decision Support$/],
   ["/dashboard/metodologi", /Jawaban 7 pertanyaan tugas/],
-  ["/presentasi", /Academic Intelligence/],
+  ["/presentasi", /siswa berisiko tinggi/],
 ];
 
 const renderAt = (route: string) =>

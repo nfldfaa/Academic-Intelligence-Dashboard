@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeftIcon, ArrowRightIcon, XIcon } from "@phosphor-icons/react";
-import { fmt, Loading, PillBars, TickGauge, useData } from "../lib";
+import {
+  ArrowLeftIcon, ArrowRightIcon, BrainIcon, ChalkboardTeacherIcon, DatabaseIcon, FunnelIcon, LightbulbIcon, MoonIcon, SunIcon,
+  UserCircleIcon, UsersThreeIcon, XIcon,
+} from "@phosphor-icons/react";
+import { fmt, Loading, PillBars, TickGauge, useData, useTheme } from "../lib";
+import { Brand } from "./Landing";
 
 type Eval = { model: string; cv_acc: number; cv_acc_sd: number; cv_f1: number };
 
@@ -21,6 +25,7 @@ function Slide({ n, total, eyebrow, title, children, grad = false }: { n: number
 export default function Presentasi() {
   const { data } = useData();
   const [i, setI] = useState(0);
+  const { theme, toggle } = useTheme();
   const TOTAL = 9;
   const go = useCallback((d: number) => setI((x) => Math.max(0, Math.min(TOTAL - 1, x + d))), []);
   useEffect(() => {
@@ -35,16 +40,41 @@ export default function Presentasi() {
   const k = data.kpi;
   const m = data.model;
   const best: Eval = m.evaluasi.find((e: Eval) => e.model === m.terbaik);
+  const top: { id: string; jenjang: string; kelas: string; mapel: string; risiko: number }[] = [...data.students].sort((a: { risiko: number }, b: { risiko: number }) => b.risiko - a.risiko).slice(0, 4);
 
   const slides = [
-    <Slide key={0} n={1} total={TOTAL} eyebrow="Tugas Proyek Sistem Informasi Cerdas" title={<>Sinau: <span className="grad-text">Academic Intelligence</span> Dashboard</>}>
-      <p className="lead muted">Deteksi dini siswa berisiko dari jejak belajar di LMS, kehadiran, dan peran orang tua.</p>
-      <div className="chips-row" style={{ justifyContent: "flex-start", marginTop: 24 }}>
-        <span className="chip"><span className="dot" /> {k.total_siswa} siswa</span>
-        <span className="chip"><span className="dot" /> 6 komponen dashboard</span>
-        <span className="chip"><span className="dot" /> {m.terbaik}, akurasi {fmt(best.cv_acc)}%</span>
+    <section key={0} className="slide slide-hero" aria-roledescription="slide" aria-label={`Slide 1 dari ${TOTAL}`}>
+      <div className="hero-copy">
+        <div>
+          <span className="chip"><span className="dot" /> Tugas Proyek Sistem Informasi Cerdas</span>
+          <h2 style={{ marginTop: 22 }}>Sinau: <span className="grad-text">Academic Intelligence</span> Dashboard</h2>
+          <p className="lead muted" style={{ marginTop: 16 }}>Deteksi dini siswa berisiko dari jejak belajar di LMS, kehadiran, dan peran orang tua.</p>
+        </div>
+        <div className="hero-meta">
+          <div><b className="num">{k.total_siswa}</b><span className="muted sm">siswa dianalisis</span></div>
+          <div><b className="num">{fmt(best.cv_acc)}%</b><span className="muted sm">akurasi {m.terbaik.toLowerCase()}</span></div>
+          <div><b className="num">6</b><span className="muted sm">komponen dashboard</span></div>
+        </div>
       </div>
-    </Slide>,
+      <div className="phone">
+        <div className="phone-top">
+          <div><b>Perlu perhatian</b><div className="sm" style={{ opacity: 0.9 }}>Skor risiko tertinggi</div></div>
+          <span className="faint sm num" style={{ color: "#fff" }}>1 / {TOTAL}</span>
+        </div>
+        <div style={{ textAlign: "center", padding: "18px 0 6px" }}>
+          <div style={{ fontSize: 56, fontWeight: 500, letterSpacing: "-.04em" }} className="num">{k.risiko_tinggi}<span style={{ fontSize: 18, color: "#a9a5b3" }}> dari {k.total_siswa}</span></div>
+          <div className="sm" style={{ color: "#a9a5b3" }}>siswa berisiko tinggi</div>
+        </div>
+        <div className="phone-list">
+          {top.map((st) => (
+            <div className="p-item" key={st.id}>
+              <div><b>{st.id}</b> <span className="muted sm">· {st.jenjang} kelas {st.kelas} · {st.mapel}</span></div>
+              <div className="p-risk num">{Math.round(st.risiko)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>,
     <Slide key={1} n={2} total={TOTAL} eyebrow="Masalah" title="Sekolah baru tahu siswa tertinggal saat rapor dibagikan.">
       <div className="slide-grid">
         <div className="card"><div className="stat-big num">{fmt(k.persen_rendah)}%</div><p className="muted">siswa bernilai Rendah (di bawah 70)</p></div>
@@ -55,8 +85,8 @@ export default function Presentasi() {
     </Slide>,
     <Slide key={2} n={3} total={TOTAL} eyebrow="Pengguna" title="Tiga pengguna, satu sumber data.">
       <div className="slide-grid">
-        {[["Wakasek kurikulum", "Pengguna utama: KPI, program sekolah"], ["Wali kelas & guru BK", "Daftar siswa prioritas dan tindakannya"], ["Guru mata pelajaran", "Pola keterlibatan kelas, simulator"]].map(([a, b]) => (
-          <div className="card" key={a}><h3 style={{ fontSize: 22 }}>{a}</h3><p className="muted" style={{ marginTop: 8 }}>{b}</p></div>
+        {([["Wakasek kurikulum", "Pengguna utama: KPI, program sekolah", UserCircleIcon], ["Wali kelas & guru BK", "Daftar siswa prioritas dan tindakannya", UsersThreeIcon], ["Guru mata pelajaran", "Pola keterlibatan kelas, simulator", ChalkboardTeacherIcon]] as const).map(([a, b, Ic]) => (
+          <div className="card feat" key={a}><span className="ic"><Ic size={22} /></span><h3>{a}</h3><p className="muted">{b}</p></div>
         ))}
       </div>
     </Slide>,
@@ -69,8 +99,8 @@ export default function Presentasi() {
     </Slide>,
     <Slide key={4} n={5} total={TOTAL} eyebrow="Cara kerja" title="Dari CSV menjadi rekomendasi.">
       <div className="slide-grid four">
-        {[["01 Ambil", "CSV ekspor LMS"], ["02 Olah", "Bersihkan, standarkan, one-hot"], ["03 Analisis", "3 model + K-Means"], ["04 Rekomendasi", "Skor risiko + aturan faktor terlemah"]].map(([a, b]) => (
-          <div className="card" key={a}><h3 style={{ fontSize: 20 }}>{a}</h3><p className="muted" style={{ marginTop: 8 }}>{b}</p></div>
+        {([["01", "Ambil", "CSV xAPI-Edu-Data dari Kaggle", DatabaseIcon], ["02", "Olah", "Bersihkan, standarkan, one-hot", FunnelIcon], ["03", "Analisis", "3 model + K-Means", BrainIcon], ["04", "Rekomendasi", "Skor risiko + aturan faktor terlemah", LightbulbIcon]] as const).map(([n, a, b, Ic]) => (
+          <div className="card feat" key={a}><span className="faint sm num">{n}</span><span className="ic"><Ic size={22} /></span><h3>{a}</h3><p className="muted">{b}</p></div>
         ))}
       </div>
     </Slide>,
@@ -109,17 +139,20 @@ export default function Presentasi() {
   ];
 
   return (
-    <div className="site deck">
-      <div className="deck-bar">
-        <Link to="/" className="icon-btn" aria-label="Tutup presentasi"><XIcon size={16} /></Link>
+    <div className="site deck" data-theme={theme}>
+      <header className="deck-bar">
+        <Brand />
         <div className="deck-dots" aria-hidden>{slides.map((_, j) => <span key={j} className={j === i ? "on" : ""} />)}</div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="deck-actions">
+          <button className="icon-btn" onClick={toggle} aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}>{theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}</button>
           <button className="icon-btn" onClick={() => go(-1)} disabled={i === 0} aria-label="Slide sebelumnya"><ArrowLeftIcon size={16} /></button>
           <button className="icon-btn" onClick={() => go(1)} disabled={i === TOTAL - 1} aria-label="Slide berikutnya"><ArrowRightIcon size={16} /></button>
+          <Link to="/dashboard" className="btn btn-dark btn-sm hide-sm">Dashboard <ArrowRightIcon size={14} /></Link>
+          <Link to="/" className="icon-btn" aria-label="Tutup presentasi"><XIcon size={16} /></Link>
         </div>
-      </div>
+      </header>
       <div className="deck-stage">{slides[i]}</div>
-      <p className="faint xs" style={{ textAlign: "center" }}>Gunakan tombol panah di keyboard untuk berpindah slide.</p>
+      <p className="faint xs" style={{ textAlign: "center" }}>Slide {i + 1} dari {TOTAL} · gunakan tombol panah di keyboard untuk berpindah slide.</p>
     </div>
   );
 }

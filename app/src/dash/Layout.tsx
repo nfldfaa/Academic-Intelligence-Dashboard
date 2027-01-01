@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  BookOpenIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon, PulseIcon, SignOutIcon, SquaresFourIcon, StudentIcon, XIcon,
+  BookOpenIcon, BrainIcon, PresentationChartIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon, PulseIcon, SignOutIcon, SquaresFourIcon, StudentIcon, XIcon,
 } from "@phosphor-icons/react";
 import { auth, useData, useTheme } from "../lib";
 import { QuickActions, SourceNotice } from "./Assist";
@@ -73,6 +73,10 @@ export default function Layout() {
           <div className="sep" />
           <div className="side-label">Pendukung</div>
           {link(EXTRA)}
+          <Link to="/presentasi" className="nav-item" title="Presentasi">
+            <PresentationChartIcon size={20} />
+            <span className="lbl">Presentasi</span>
+          </Link>
         </nav>
         <div className="side-foot">
           <button
