@@ -131,7 +131,7 @@ function Faktor() {
         </div>
       </Panel>
       <Panel title="Arah pengaruh faktor" sub="Koefisien model simulator: kenaikan 1 simpangan baku terhadap peluang Rendah dibanding Tinggi" icon={<ScalesIcon size={18} />}
-        note="Batang merah muda menaikkan peluang nilai Rendah; batang ungu menurunkannya. Koefisien inilah yang dipakai simulator di halaman Rekomendasi.">
+        note="Batang merah muda menaikkan peluang nilai Rendah; batang lavender menurunkannya. Koefisien inilah yang dipakai simulator di halaman Rekomendasi.">
         <div className="chart" style={{ minHeight: 340 }}>
           <ResponsiveContainer>
             <BarChart data={coef} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }}>

@@ -6,14 +6,14 @@ export const EXPLAIN: Explain[] = [
     path: "/dashboard", judul: "Ringkasan", komponen: "Dashboard Overview",
     ringkas: "Gambaran kondisi akademik seluruh siswa: kelulusan KKM, siswa berisiko, kehadiran, dan tindakan yang paling mendesak.",
     tampil: ["Empat angka utama: lulus KKM, siswa risiko tinggi, absen lebih dari 7 hari, keterlibatan LMS.", "Distribusi label nilai per jenjang.", "Tiga rekomendasi prioritas tertinggi dan ringkasan hasil model.", "Status 6 KPI dan daftar siswa dengan skor risiko tertinggi."],
-    baca: ["Kartu ungu adalah indikator terpenting: persentase siswa lulus KKM.", "Ungu = nilai Tinggi, kuning = Sedang, merah muda = Rendah.", "Skor risiko 0–100: makin tinggi makin perlu dibantu."],
+    baca: ["Kartu bergradasi merah muda ke lavender adalah indikator terpenting: persentase siswa lulus KKM.", "Biru keunguan = nilai Tinggi, lilac = Sedang, merah muda = Rendah.", "Skor risiko 0–100: makin tinggi makin perlu dibantu."],
     jawab: "Bagaimana kondisi akademik sekarang, dan siapa yang harus dibantu lebih dulu?",
   },
   {
     path: "/dashboard/kpi", judul: "Monitoring KPI", komponen: "KPI Monitoring",
     ringkas: "Enam indikator kinerja akademik dengan target, status, dan rinciannya per jenjang, semester, dan mapel.",
     tampil: ["Kartu KPI dengan nilai, bilah pencapaian, dan status terhadap target.", "Perbandingan KPI terpilih per jenjang dan per mata pelajaran.", "Rincian nilai per semester dan selisih terhadap target."],
-    baca: ["Garis hitam tegak di bilah adalah posisi target.", "Hijau = sesuai target, kuning = mendekati (selisih ≤ 15%), merah = di bawah target.", "Absen lebih dari 7 hari makin rendah makin baik; KPI lain makin tinggi makin baik."],
+    baca: ["Garis hitam tegak di bilah adalah posisi target.", "Biru = sesuai target, ungu = mendekati (selisih ≤ 15%), merah muda = di bawah target.", "Absen lebih dari 7 hari makin rendah makin baik; KPI lain makin tinggi makin baik."],
     jawab: "Indikator mana yang sudah aman dan mana yang perlu ditangani?",
   },
   {
