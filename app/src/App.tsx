@@ -5,6 +5,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 const Presentasi = lazy(() => import("./pages/Presentasi"));
 import Layout from "./dash/Layout";
+import { Boundary } from "./dash/boundary";
 
 const Overview = lazy(() => import("./dash/Overview"));
 const Kpi = lazy(() => import("./dash/Kpi"));
@@ -41,4 +42,14 @@ export function ScrollTop() {
   const { pathname } = useLocation();
   useEffect(() => window.scrollTo(0, 0), [pathname]);
   return null;
+}
+
+/** Pengaman tingkat atas: error apa pun tampil sebagai pesan, bukan layar kosong. */
+export function SafeRoutes() {
+  const { pathname } = useLocation();
+  return (
+    <Boundary resetKey={pathname}>
+      <AppRoutes />
+    </Boundary>
+  );
 }
