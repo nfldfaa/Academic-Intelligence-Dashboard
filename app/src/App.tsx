@@ -15,7 +15,7 @@ const Analisis = lazy(() => import("./dash/Analisis"));
 const Rekomendasi = lazy(() => import("./dash/Rekomendasi"));
 const Metodologi = lazy(() => import("./dash/Metodologi"));
 
-const S = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
+const S = (el: React.ReactNode) => <Suspense fallback={<div className="site"><Loading /></div>}>{el}</Suspense>;
 const D = (el: React.ReactNode) => <Suspense fallback={<div className="empty">Memuat halaman…</div>}>{el}</Suspense>;
 
 export function AppRoutes() {
@@ -40,7 +40,9 @@ export function AppRoutes() {
 
 export function ScrollTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
