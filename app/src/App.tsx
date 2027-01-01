@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Loading } from "./lib";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
+const Presentasi = lazy(() => import("./pages/Presentasi"));
 import Layout from "./dash/Layout";
 
 const Overview = lazy(() => import("./dash/Overview"));
@@ -20,6 +21,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Login />} />
+      <Route path="/presentasi" element={S(<Presentasi />)} />
       <Route path="/dashboard" element={<Layout />}>
         <Route index element={S(<Overview />)} />
         <Route path="kpi" element={S(<Kpi />)} />

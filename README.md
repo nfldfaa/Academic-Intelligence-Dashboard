@@ -2,7 +2,7 @@
 
 Dashboard Sistem Informasi Cerdas untuk **memantau kinerja siswa, kehadiran, dan keterlibatan belajar, lalu mendeteksi dini siswa yang berisiko** mendapat nilai di bawah KKM. Dibuat untuk Tugas Proyek Sistem Informasi Cerdas (domain *Academic Intelligence*).
 
-Aplikasi terdiri dari **landing page** → **login** → **dashboard 6 komponen wajib** + halaman Sumber & Metode.
+Aplikasi terdiri dari **landing page** → **login** → **dashboard 6 komponen wajib** + halaman Sumber & Metode, serta **presentasi 9 slide** di `#/presentasi` (navigasi dengan tombol panah).
 
 | Komponen tugas | Menu di dashboard | Isi utama |
 |---|---|---|
@@ -72,7 +72,7 @@ python pipeline/build_insights.py data/xAPI-Edu-Data.csv app/public/data/insight
 cd app
 npm ci
 npm run dev      # http://localhost:5173
-npm test         # 13 pengujian halaman, interaksi, dan model
+npm test         # 14 pengujian halaman, interaksi, dan model
 npm run build    # hasil di app/dist
 ```
 
@@ -85,7 +85,7 @@ Repo sudah berisi `vercel.json`. Di Vercel pilih **Add New → Project**, impor 
 ```
 app/                 React + TypeScript + Vite + Recharts
   public/data/       insights.json hasil pipeline
-  src/pages/         Landing, Login
+  src/pages/         Landing, Login, Presentasi
   src/dash/          6 komponen dashboard + Metodologi
 pipeline/            build_insights.py (pandas, scikit-learn)
 data/                xAPI-Edu-Data.csv

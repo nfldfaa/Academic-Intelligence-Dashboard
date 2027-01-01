@@ -22,17 +22,19 @@ export default function Rekomendasi() {
   const [sel, setSel] = useState<Student | null>(null);
   const students: Student[] = data.students;
 
+  // Sebelum = skor model utama. Sesudah = skor itu ditambah perubahan yang dihitung model simulator untuk skenario program.
   const scen = useMemo(() => {
     let before = 0;
     let after = 0;
     students.forEach((s) => {
       const x = fromStudent(s);
-      const b = riskScore(predict(data.simulator, x));
+      const simBefore = riskScore(predict(data.simulator, x));
       if (on.hadir) x.AbsenHigh = 0;
       if (on.wali) x.Survey = 1;
       if (on.materi && x.VisITedResources < 50) x.VisITedResources = Math.min(100, x.VisITedResources + 20);
-      const a = riskScore(predict(data.simulator, x));
-      if (b >= 60) before++;
+      const simAfter = riskScore(predict(data.simulator, x));
+      const a = Math.max(0, Math.min(100, s.risiko + (simAfter - simBefore)));
+      if (s.risiko >= 60) before++;
       if (a >= 60) after++;
     });
     return { before, after };
@@ -88,7 +90,7 @@ export default function Rekomendasi() {
             <p style={{ marginTop: 8 }}>{drop > 0 ? `Estimasi ${drop} siswa keluar dari risiko tinggi (turun ${fmt((drop / Math.max(1, scen.before)) * 100, 0)}%).` : "Pilih minimal satu program."}</p>
           </div>
         </div>
-        <p className="xs" style={{ marginTop: 16, opacity: 0.85 }}>Estimasi dari model simulator (regresi logistik 7 fitur), dengan asumsi program berhasil penuh. Angka ini alat bantu diskusi, bukan janji hasil.</p>
+        <p className="xs" style={{ marginTop: 16, opacity: 0.85 }}>Sebelum memakai skor model utama. Sesudah menambahkan perubahan skor yang dihitung model simulator (regresi logistik 7 fitur), dengan asumsi program berhasil penuh. Angka ini alat bantu diskusi, bukan janji hasil.</p>
       </Card>
 
       <Card

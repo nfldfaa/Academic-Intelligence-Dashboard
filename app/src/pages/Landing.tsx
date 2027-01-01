@@ -73,6 +73,7 @@ export default function Landing() {
             <a href="#fitur">Fitur</a>
             <a href="#cara-kerja">Cara kerja</a>
             <a href="#data">Data & model</a>
+            <Link to="/presentasi">Presentasi</Link>
           </nav>
           <Link to="/masuk" className="btn btn-dark btn-sm">
             Masuk dashboard <ArrowRightIcon size={16} />
@@ -97,7 +98,7 @@ export default function Landing() {
                 </div>
                 <div className="hero-cta">
                   <Link to="/masuk" className="btn btn-grad">Coba dashboard <ArrowRightIcon size={16} /></Link>
-                  <a href="#cara-kerja" className="btn btn-ghost">Lihat cara kerja</a>
+                  <Link to="/presentasi" className="btn btn-ghost">Lihat presentasi</Link>
                 </div>
                 <div className="hero-meta">
                   <div><b className="num">{k ? k.total_siswa : "480"}</b><span className="muted sm">siswa dianalisis</span></div>

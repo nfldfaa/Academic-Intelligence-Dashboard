@@ -54,6 +54,14 @@ def r(x: float, n: int = 1) -> float:
     return float(round(float(x), n))
 
 
+def idn(x: float, n: int = 1) -> str:
+    """Angka dengan koma desimal (format Indonesia) untuk teks rekomendasi; 40,0 ditulis 40."""
+    txt = f"{float(x):.{n}f}"
+    if "." in txt:
+        txt = txt.rstrip("0").rstrip(".")
+    return txt.replace(".", ",")
+
+
 def load(path: str) -> pd.DataFrame:
     raw = pd.read_csv(path)
     df = raw.copy()
@@ -289,23 +297,23 @@ def main(src: str, out: str) -> None:
     high_risk = df[df.RiskLevel == "Tinggi"]
     school_recs = [
         {"prioritas": "Tinggi", "judul": "Program kehadiran untuk siswa absen > 7 hari",
-         "dasar": f"{absen_L}% siswa yang absen > 7 hari berada di kelas Rendah, dibanding {hadir_L}% pada siswa yang hadir rutin.",
+         "dasar": f"{idn(absen_L)}% siswa yang absen > 7 hari berada di kelas Rendah, dibanding {idn(hadir_L)}% pada siswa yang hadir rutin.",
          "aksi": "Wali kelas menghubungi wali siswa pada absen ke-4, lalu konseling BK pada absen ke-7.",
          "dampak": f"Menyasar {int(df.AbsenHigh.sum())} siswa; {int(high_risk.AbsenHigh.sum())} di antaranya berisiko tinggi."},
         {"prioritas": "Tinggi", "judul": "Intervensi personal untuk siswa berisiko tinggi",
-         "dasar": f"Model memberi skor risiko ≥ 60 pada {len(high_risk)} siswa ({r(len(high_risk) / n * 100)}%).",
+         "dasar": f"Model memberi skor risiko ≥ 60 pada {len(high_risk)} siswa ({idn(len(high_risk) / n * 100)}%).",
          "aksi": "Susun rencana belajar 4 minggu per siswa sesuai rekomendasi di tab Monitoring, evaluasi tiap Jumat.",
          "dampak": "Mencegah siswa turun ke nilai di bawah KKM sebelum akhir semester."},
         {"prioritas": "Sedang", "judul": "Libatkan orang tua yang belum aktif",
-         "dasar": f"Siswa yang walinya tidak mengisi survei: {surv_no_L}% kelas Rendah, dibanding {surv_yes_L}% bila wali mengisi.",
+         "dasar": f"Siswa yang walinya tidak mengisi survei: {idn(surv_no_L)}% kelas Rendah, dibanding {idn(surv_yes_L)}% bila wali mengisi.",
          "aksi": "Kirim ringkasan progres bulanan ke wali dan undang ke pertemuan kelas.",
          "dampak": f"Menyasar {int((df.Survey == 0).sum())} keluarga."},
         {"prioritas": "Sedang", "judul": f"Perkuat mata pelajaran dengan proporsi Rendah tertinggi",
-         "dasar": "; ".join(f"{t['nama']} {t['persen_L']}%" for t in hot_topics) + " siswa berada di kelas Rendah.",
+         "dasar": "Proporsi siswa bernilai Rendah tertinggi: " + ", ".join(f"{t['nama']} {idn(t['persen_L'])}%" for t in hot_topics) + ".",
          "aksi": "Tambah sesi remedial dan materi LMS interaktif di mapel tersebut.",
          "dampak": f"Menyasar {sum(t['Rendah'] for t in hot_topics)} siswa kelas Rendah di {len(hot_topics)} mapel."},
         {"prioritas": "Rendah", "judul": "Dorong akses materi LMS sejak awal semester",
-         "dasar": f"Akses materi adalah perilaku dengan korelasi terkuat terhadap nilai (r = {next(c['r'] for c in corr_list if c['fitur'] == 'Akses materi')}).",
+         "dasar": f"Akses materi adalah perilaku dengan korelasi terkuat terhadap nilai (r = {idn(next(c['r'] for c in corr_list if c['fitur'] == 'Akses materi'), 2)}).",
          "aksi": "Buat checklist materi mingguan di LMS dan tampilkan progres ke siswa.",
          "dampak": "Menaikkan rata-rata keterlibatan menuju target 60."},
     ]
