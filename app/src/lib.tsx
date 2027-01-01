@@ -60,6 +60,7 @@ export const auth = {
   login(email: string, password: string) {
     if (email.trim().toLowerCase() === DEMO.email && password === DEMO.password) {
       store.set("sinau_user", JSON.stringify({ nama: DEMO.nama, peran: DEMO.peran }));
+      store.set("sinau_notice", "1");
       return true;
     }
     return false;
@@ -67,6 +68,9 @@ export const auth = {
   logout() {
     store.set("sinau_user", null);
   },
+  /** pop up sumber data tampil sekali tepat setelah login */
+  hasNotice: () => store.get("sinau_notice") === "1",
+  clearNotice: () => store.set("sinau_notice", null),
 };
 
 /* ---------------- tema ---------------- */

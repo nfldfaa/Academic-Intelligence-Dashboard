@@ -53,13 +53,15 @@ Acuan tanpa model (selalu menebak kelas terbanyak): 44,0%. Recall siswa bernilai
 
 ## Gaya desain
 
-Mengikuti referensi UI yang lembut dan modern:
+Landing page, halaman masuk, dan presentasi memakai gaya lembut berbasis Outfit dengan gradasi pink–lavender. Dashboard mengikuti gaya dashboard Haulmark (proyek SIC sebelumnya), dengan topik dan data akademik:
 
-- **Tipografi**: Outfit (geometric sans), angka besar dengan satuan kecil berwarna abu.
-- **Warna**: latar `#EFEEF2`, kartu `#FAFAFC` dengan sudut 32px, gradasi aksen `#F08DAF → #C596CF → #8E9CDB`.
-- **Warna label nilai**: Tinggi `#6C7CE0`, Sedang `#C9A6E0`, Rendah `#E3608E` (beda terang-gelap agar tetap terbaca).
-- **Komponen khas**: kartu gradasi "Ruang Kerja", gauge bergaris, batang pil, kartu gelap bergaya ponsel, chip kaca.
-- Mode terang dan gelap di dashboard, menu samping bisa diciutkan, responsif untuk HP.
+- **Tipografi**: Archivo lebar kapital untuk judul dan angka, Inter untuk teks, JetBrains Mono untuk label kecil dan sumbu grafik.
+- **Bentuk**: panel bergaris tegas, sudut terpotong (notch), kata terakhir judul halaman disorot.
+- **Warna**: hitam-putih netral dengan aksen ungu `#6A4EE0` (mode gelap `#9B85FF`). Label nilai: Tinggi ungu, Sedang kuning `#E29A2F`, Rendah merah muda `#DC3F66`.
+- **Komponen**: kartu KPI dengan garis target, simulator what-if dengan panel skor gelap, kartu rekomendasi bernomor dengan skor prioritas dan tombol "Tandai selesai", tabel dengan cari, filter, urut, dan halaman.
+- **Bantuan**: tombol aksi cepat (jelaskan halaman ini, ke rekomendasi, presentasi, sumber & metode) dan pop up sumber data sekali setelah login.
+- **Mode terang dan gelap**: tombol bulan/matahari di kanan atas dashboard. Pergantian tema memakai animasi lingkaran (View Transitions), dengan efek pudar di browser yang belum mendukungnya. Warna grafik ikut berganti.
+- Responsif: menu samping menjadi laci di HP.
 
 ## Menjalankan
 

@@ -1,4 +1,6 @@
-import { Card, fmt, PageHead, useData } from "../lib";
+import { ArrowSquareOutIcon, BookOpenIcon, BrainIcon, DatabaseIcon, FlowArrowIcon, QuestionIcon } from "@phosphor-icons/react";
+import { useData } from "../lib";
+import { num as fmt, PageHead, Panel } from "./ui";
 
 export default function Metodologi() {
   const { data } = useData();
@@ -15,62 +17,66 @@ export default function Metodologi() {
     ["Bagaimana dashboard membantu keputusan?", "Wakasek bisa menentukan program yang paling berdampak lewat simulasi (misalnya program kehadiran), wali kelas langsung mendapat daftar siswa prioritas beserta tindakan dan alasannya, dan semua angka bisa diunduh untuk rapat."],
   ];
 
+  const FLOW = [
+    ["Ambil", "CSV ekspor LMS dibaca pipeline Python (pandas)."],
+    ["Bersihkan", "Rapikan label negara, jenjang, mapel; ubah absen, survei, dan kepuasan menjadi 0/1; hitung skor keterlibatan (rata-rata 4 aktivitas)."],
+    ["Siapkan fitur", "StandardScaler untuk angka, one-hot encoding untuk kategori (ColumnTransformer)."],
+    ["Latih dan uji", "Bagi 80/20 bertingkat dan validasi silang 5 lipatan; bandingkan 3 model; ukur akurasi, F1 makro, dan recall kelas Rendah."],
+    ["Skor semua siswa", "Peluang tiap siswa dihitung out-of-fold (cross_val_predict), jadi tidak ada siswa yang dinilai model yang pernah melihatnya."],
+    ["Jelaskan", "Permutation importance untuk faktor berpengaruh, K-Means untuk segmen, median siswa Tinggi sebagai acuan."],
+    ["Rekomendasikan", "8 rekomendasi sekolah diberi skor prioritas; tiap siswa mendapat tindakan dari faktor terlemahnya."],
+    ["Sajikan", "Hasil disimpan sebagai insights.json dan dibaca dashboard React di browser."],
+  ];
   return (
-    <div className="g">
-      <PageHead eyebrow="Pendukung" title="Sumber data & metode" desc="Dokumentasi bagaimana sistem memperoleh data, mengolahnya, dan menghasilkan informasi cerdas." />
-      <div className="g-12">
-        <Card className="c6" title="Sumber dan asumsi data">
-          <p className="muted" style={{ marginBottom: 12 }}>{data.meta.sumber}</p>
-          <div className="metric-row"><span className="muted">Baris × kolom</span><b className="num">{data.meta.baris} × {data.meta.kolom}</b></div>
-          <div className="metric-row"><span className="muted">Nilai kosong / duplikat persis</span><b className="num">{data.meta.nilai_kosong} / {data.meta.duplikat}</b></div>
-          <div className="metric-row"><span className="muted">Label target</span><b>Rendah 0–69 · Sedang 70–89 · Tinggi 90–100</b></div>
-          <div className="callout" style={{ marginTop: 14 }}>
-            <span>
-              <b style={{ fontWeight: 500 }}>Asumsi:</b> {data.meta.catatan} "Lulus KKM" diartikan sebagai nilai ≥ 70 (label Sedang atau Tinggi). ID siswa (SIS-001 dst.) dibuat oleh pipeline karena data asli anonim. Target KPI adalah asumsi kelompok.
-              Duplikat persis ({data.meta.duplikat} baris) dipertahankan karena tanpa ID tidak bisa dipastikan sebagai siswa yang sama.
-            </span>
+    <>
+      <PageHead icon={<BookOpenIcon size={14} weight="fill" />} kicker="Pendukung" judul="Sumber dan metode" desc="Bagaimana sistem memperoleh data, mengolahnya, dan menghasilkan informasi cerdas." />
+      <div className="grid g2">
+        <Panel title="Sumber dan asumsi data" icon={<DatabaseIcon size={18} />}
+          note={`${data.meta.catatan} "Lulus KKM" diartikan sebagai nilai 70 ke atas (label Sedang atau Tinggi). ID siswa (SIS-001 dst.) dibuat pipeline karena data asli anonim. Target KPI adalah asumsi kelompok. ${data.meta.duplikat} baris duplikat persis dipertahankan karena tanpa ID tidak bisa dipastikan sebagai siswa yang sama.`}>
+          <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>{data.meta.sumber}</p>
+          <dl className="kv">
+            <div><dt>Baris × kolom</dt><dd>{data.meta.baris} × {data.meta.kolom}</dd></div>
+            <div><dt>Nilai kosong</dt><dd>{data.meta.nilai_kosong}</dd></div>
+            <div><dt>Duplikat persis</dt><dd>{data.meta.duplikat}</dd></div>
+            <div><dt>Label target</dt><dd>Rendah 0–69 · Sedang 70–89 · Tinggi 90–100</dd></div>
+            <div><dt>Dataset</dt><dd><a className="link" href="https://www.kaggle.com/datasets/aljarah/xAPI-Edu-Data" target="_blank" rel="noreferrer">Kaggle xAPI-Edu-Data <ArrowSquareOutIcon size={13} /></a></dd></div>
+          </dl>
+        </Panel>
+        <Panel title="Alur pengolahan" icon={<FlowArrowIcon size={18} />}>
+          <div className="list">
+            {FLOW.map(([t, d], i) => (
+              <div className="list-item" key={t} style={{ gridTemplateColumns: "34px 1fr" }}>
+                <span className="mono" style={{ color: "var(--accent)" }}>{String(i + 1).padStart(2, "0")}</span>
+                <span><div className="t">{t}</div><div className="s" style={{ WebkitLineClamp: "unset" as never }}>{d}</div></span>
+              </div>
+            ))}
           </div>
-        </Card>
-        <Card className="c6" title="Alur pengolahan">
+        </Panel>
+      </div>
+      <Panel title="Algoritma yang dipakai" icon={<BrainIcon size={18} />}>
+        <div className="grid g3">
           {[
-            ["1. Ambil", "CSV ekspor LMS dibaca pipeline Python (pandas)."],
-            ["2. Bersihkan", "Rapikan label negara, jenjang, mapel; ubah absen, survei, dan kepuasan menjadi 0/1; hitung skor keterlibatan (rata-rata 4 aktivitas)."],
-            ["3. Siapkan fitur", "StandardScaler untuk angka, one-hot encoding untuk kategori (ColumnTransformer)."],
-            ["4. Latih & uji", "Bagi 80/20 bertingkat + validasi silang 5 lipatan; bandingkan 3 model; ukur akurasi, F1 makro, dan recall kelas Rendah."],
-            ["5. Skor semua siswa", "Peluang tiap siswa dihitung out-of-fold (cross_val_predict), sehingga tidak ada siswa yang dinilai oleh model yang pernah melihatnya."],
-            ["6. Jelaskan", "Permutation importance untuk faktor berpengaruh; K-Means untuk segmen; median siswa Tinggi sebagai acuan."],
-            ["7. Sajikan", "Hasil disimpan sebagai insights.json dan dibaca dashboard React di browser."],
+            ["Regresi logistik multinomial", "Memodelkan peluang tiap label nilai dengan fungsi softmax atas kombinasi linear fitur. Dipakai sebagai model utama dan simulator, karena koefisiennya bisa dijelaskan."],
+            ["Decision tree dan random forest", "Pembanding non-linear. Random forest menggabungkan 400 pohon. Keduanya dinilai dengan protokol yang sama supaya adil."],
+            ["K-Means", "Mengelompokkan siswa berdasarkan kemiripan 4 aktivitas LMS yang sudah distandarkan. Jumlah klaster dinilai dengan silhouette score (k = 2 sampai 6)."],
           ].map(([t, d]) => (
-            <div className="metric-row" key={t} style={{ gap: 16, justifyContent: "flex-start" }}>
-              <b style={{ fontWeight: 500, minWidth: 116 }}>{t}</b><span className="muted">{d}</span>
+            <div key={t} className="dsec">
+              <div className="dsec-h">{t}</div>
+              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{d}</p>
             </div>
           ))}
-        </Card>
-      </div>
-      <Card title="Algoritma yang dipakai">
-        <div className="grid-3">
-          <div>
-            <h4 style={{ marginBottom: 6 }}>Regresi logistik multinomial</h4>
-            <p className="muted sm">Memodelkan peluang tiap label nilai dengan fungsi softmax atas kombinasi linear fitur. Dipakai sebagai model utama dan simulator, karena koefisiennya bisa dijelaskan.</p>
-          </div>
-          <div>
-            <h4 style={{ marginBottom: 6 }}>Decision tree & random forest</h4>
-            <p className="muted sm">Pembanding non-linear. Random forest menggabungkan 400 pohon. Keduanya dinilai dengan protokol yang sama supaya adil.</p>
-          </div>
-          <div>
-            <h4 style={{ marginBottom: 6 }}>K-Means</h4>
-            <p className="muted sm">Mengelompokkan siswa berdasarkan kemiripan 4 aktivitas LMS yang sudah distandarkan. Jumlah klaster dinilai dengan silhouette score (k = 2 sampai 6).</p>
-          </div>
         </div>
-      </Card>
-      <Card title="Jawaban 7 pertanyaan tugas">
-        {QA.map(([q, a], i) => (
-          <div className="qa" key={q}>
-            <h4>{i + 1}. {q}</h4>
-            <p className="muted">{a}</p>
-          </div>
-        ))}
-      </Card>
-    </div>
+      </Panel>
+      <Panel title="Jawaban 7 pertanyaan tugas" icon={<QuestionIcon size={18} />}>
+        <div className="grid g2">
+          {QA.map(([q, a], i) => (
+            <div className="dsec" key={q}>
+              <div className="dsec-h"><span>{String(i + 1).padStart(2, "0")}</span>{q}</div>
+              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{a}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </>
   );
 }

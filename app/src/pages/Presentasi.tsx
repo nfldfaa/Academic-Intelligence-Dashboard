@@ -31,7 +31,7 @@ export default function Presentasi() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [go]);
-  if (!data) return <Loading />;
+  if (!data) return <div className="site"><Loading /></div>;
   const k = data.kpi;
   const m = data.model;
   const best: Eval = m.evaluasi.find((e: Eval) => e.model === m.terbaik);
@@ -109,7 +109,7 @@ export default function Presentasi() {
   ];
 
   return (
-    <div className="deck">
+    <div className="site deck">
       <div className="deck-bar">
         <Link to="/" className="icon-btn" aria-label="Tutup presentasi"><XIcon size={16} /></Link>
         <div className="deck-dots" aria-hidden>{slides.map((_, j) => <span key={j} className={j === i ? "on" : ""} />)}</div>

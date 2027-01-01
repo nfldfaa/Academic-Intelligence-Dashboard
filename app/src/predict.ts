@@ -25,3 +25,20 @@ export function fromStudent(s: { tangan: number; materi: number; pengumuman: num
     AbsenHigh: s.absen_tinggi, Survey: s.survei, Puas: s.puas,
   };
 }
+
+export const FEATURE_NAME: Record<string, string> = {
+  raisedhands: "Angkat tangan", VisITedResources: "Akses materi", AnnouncementsView: "Baca pengumuman", Discussion: "Diskusi",
+  AbsenHigh: "Absen > 7 hari", Survey: "Wali isi survei", Puas: "Wali puas",
+};
+
+/** Sumbangan tiap faktor pada peluang nilai Rendah dibanding Tinggi (logit). Positif = menaikkan risiko. */
+export function contributions(sim: Sim, x: SimInput) {
+  const iL = sim.kelas.indexOf("L");
+  const iH = sim.kelas.indexOf("H");
+  return sim.fitur
+    .map((f, i) => {
+      const v = ((x as Record<string, number>)[f] - sim.mean[i]) / sim.scale[i];
+      return { fitur: f, nama: FEATURE_NAME[f] ?? f, nilai: (sim.coef[iL][i] - sim.coef[iH][i]) * v };
+    })
+    .sort((a, b) => Math.abs(b.nilai) - Math.abs(a.nilai));
+}

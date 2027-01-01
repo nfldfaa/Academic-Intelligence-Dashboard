@@ -1,45 +1,50 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  BookOpenIcon, BrainIcon, CaretDoubleLeftIcon, CaretDoubleRightIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon,
-  MagnifyingGlassIcon, PulseIcon, SignOutIcon, SquaresFourIcon,
+  BookOpenIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon, PulseIcon, SignOutIcon, SquaresFourIcon, StudentIcon, XIcon,
 } from "@phosphor-icons/react";
-import { auth, Loading, store, ThemeButton, useData, useTheme } from "../lib";
-import { Brand } from "../pages/Landing";
+import { auth, useData, useTheme } from "../lib";
+import { QuickActions, SourceNotice } from "./Assist";
+import { Boundary } from "./boundary";
+import { Empty, ThemeButton } from "./ui";
 
-type Item = { to: string; label: string; icon: (a: boolean) => ReactNode };
-const ic = (C: typeof GaugeIcon) => (a: boolean) => <C size={20} weight={a ? "fill" : "regular"} />;
+type Item = { to: string; label: string; full: string; icon: (active: boolean) => ReactNode };
+const ic = (C: typeof GaugeIcon) => (a: boolean) => <C size={20} weight={a ? "bold" : "regular"} />;
 
 export const MENU: Item[] = [
-  { to: "/dashboard", label: "Dashboard Overview", icon: ic(SquaresFourIcon) },
-  { to: "/dashboard/kpi", label: "KPI Monitoring", icon: ic(GaugeIcon) },
-  { to: "/dashboard/visualisasi", label: "Data Visualization", icon: ic(ChartBarIcon) },
-  { to: "/dashboard/monitoring", label: "Data Monitoring", icon: ic(PulseIcon) },
-  { to: "/dashboard/analisis", label: "Intelligent Analysis", icon: ic(BrainIcon) },
-  { to: "/dashboard/rekomendasi", label: "Decision Support", icon: ic(LightbulbIcon) },
+  { to: "/dashboard", label: "Ringkasan", full: "Dashboard Overview", icon: ic(SquaresFourIcon) },
+  { to: "/dashboard/kpi", label: "Monitoring KPI", full: "KPI Monitoring", icon: ic(GaugeIcon) },
+  { to: "/dashboard/visualisasi", label: "Visualisasi Data", full: "Data Visualization", icon: ic(ChartBarIcon) },
+  { to: "/dashboard/monitoring", label: "Monitoring Data", full: "Data Monitoring", icon: ic(PulseIcon) },
+  { to: "/dashboard/analisis", label: "Analisis Cerdas", full: "Intelligent Analysis", icon: ic(BrainIcon) },
+  { to: "/dashboard/rekomendasi", label: "Rekomendasi", full: "Decision Support", icon: ic(LightbulbIcon) },
 ];
-const EXTRA: Item = { to: "/dashboard/metodologi", label: "Sumber & Metode", icon: ic(BookOpenIcon) };
+const EXTRA: Item = { to: "/dashboard/metodologi", label: "Sumber & Metode", full: "Methodology", icon: ic(BookOpenIcon) };
+
+export function DashBrand() {
+  return (
+    <Link to="/" className="brand" aria-label="Sinau, ke beranda">
+      <span className="brand-mark"><StudentIcon size={17} weight="fill" /></span>
+      <span className="brand-name">Sinau</span>
+    </Link>
+  );
+}
 
 export default function Layout() {
   const user = auth.get();
   const loc = useLocation();
   const nav = useNavigate();
-  const { data, error } = useData();
+  const { data } = useData();
   const { theme } = useTheme();
   const [drawer, setDrawer] = useState(false);
-  const [mini, setMini] = useState(() => store.get("sinau_mini") === "1");
-  const [q, setQ] = useState("");
 
-  useEffect(() => setDrawer(false), [loc.pathname]);
-  useEffect(() => store.set("sinau_mini", mini ? "1" : "0"), [mini]);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    return () => {
-      delete document.documentElement.dataset.theme;
-    };
-  }, [theme]);
+    setDrawer(false);
+  }, [loc.pathname]);
 
   if (!user) return <Navigate to="/masuk" replace state={{ from: loc.pathname }} />;
+  const all = [...MENU, EXTRA];
+  const cur = [...all].reverse().find((m) => (m.to === "/dashboard" ? loc.pathname === "/dashboard" || loc.pathname === "/dashboard/" : loc.pathname.startsWith(m.to))) ?? MENU[0];
 
   const link = (m: Item) => (
     <NavLink key={m.to} to={m.to} end={m.to === "/dashboard"} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} title={m.label}>
@@ -52,60 +57,66 @@ export default function Layout() {
     </NavLink>
   );
 
-  const search = (e: FormEvent) => {
-    e.preventDefault();
-    nav(`/dashboard/monitoring?q=${encodeURIComponent(q.trim())}`);
-  };
-
   return (
-    <div className={`app ${drawer ? "drawer" : ""} ${mini ? "mini" : ""}`} data-theme={theme}>
+    <div className={`app ${drawer ? "drawer" : ""}`} data-theme={theme}>
+      <a href="#isi" className="skip">Lewati ke konten</a>
       <aside className="side" aria-label="Navigasi dashboard">
-        <div className="side-card">
-          <div className="side-head">
-            <Brand to="/dashboard" sub={!mini} />
-          </div>
+        <div className="side-head">
+          <DashBrand />
+          <button className="icon-btn mobile-only" style={{ marginLeft: "auto" }} onClick={() => setDrawer(false)} aria-label="Tutup menu">
+            <XIcon size={18} />
+          </button>
+        </div>
+        <nav className="side-nav">
           <div className="side-label">Komponen utama</div>
           {MENU.map(link)}
+          <div className="sep" />
           <div className="side-label">Pendukung</div>
           {link(EXTRA)}
-          <button className="nav-item hide-md" style={{ border: 0, background: "none", cursor: "pointer", marginTop: 6 }} onClick={() => setMini((m) => !m)} title={mini ? "Lebarkan menu" : "Ciutkan menu"}>
-            {mini ? <CaretDoubleRightIcon size={20} /> : <CaretDoubleLeftIcon size={20} />}
-            <span className="lbl">Ciutkan menu</span>
+        </nav>
+        <div className="side-foot">
+          <button
+            className="side-btn"
+            title="Keluar"
+            onClick={() => {
+              auth.logout();
+              nav("/");
+            }}
+          >
+            <SignOutIcon size={20} />
+            <span className="lbl">Keluar · {user.nama}</span>
           </button>
-          <div className="side-user">
-            <span className="avatar">{user.nama.split(" ").pop()?.[0] ?? "U"}</span>
-            <div className="who" style={{ minWidth: 0 }}>
-              <b>{user.nama}</b>
-              <span className="faint xs">{user.peran}</span>
-            </div>
-            <button className="icon-btn who" style={{ marginLeft: "auto", width: 36, height: 36 }} title="Keluar" aria-label="Keluar" onClick={() => { auth.logout(); nav("/"); }}>
-              <SignOutIcon size={16} />
-            </button>
-          </div>
         </div>
       </aside>
       <div className="scrim" onClick={() => setDrawer(false)} aria-hidden />
 
       <div className="main">
         <header className="topbar">
-          <div className="topbar-l" style={{ flex: 1 }}>
+          <div className="topbar-l">
             <button className="icon-btn mobile-only" onClick={() => setDrawer(true)} aria-label="Buka menu">
               <ListIcon size={18} />
             </button>
-            <form className="search" onSubmit={search} role="search">
-              <MagnifyingGlassIcon size={16} className="faint" />
-              <input placeholder="Cari ID siswa, mis. SIS-014" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari siswa" />
-            </form>
+            <div className="crumb">
+              <span className="hide-sm">Dashboard</span>
+              <span className="hide-sm">/</span>
+              <b>{cur.label}</b>
+            </div>
           </div>
           <div className="topbar-r">
-            {data && <span className="chip hide-sm"><span className="dot" /> {data.meta.baris} siswa · data publik</span>}
+            {data && (
+              <span className="chip hide-sm">
+                <span className="dot" /> {data.meta.baris} siswa · xAPI-Edu-Data
+              </span>
+            )}
             <ThemeButton />
           </div>
         </header>
-        <main id="isi">
-          {error ? <div className="card">Data gagal dimuat ({error}).</div> : data ? <Outlet /> : <Loading />}
+        <main className="content" id="isi">
+          {data ? <Boundary resetKey={loc.pathname}><Outlet /></Boundary> : <Empty />}
         </main>
       </div>
+      {data && <QuickActions />}
+      <SourceNotice />
     </div>
   );
 }

@@ -20,12 +20,12 @@ afterEach(cleanup);
 const cases: [string, RegExp][] = [
   ["/", /mulai tertinggal/i],
   ["/masuk", /Akun demo/i],
-  ["/dashboard", /Ruang Kerja Akademik/],
-  ["/dashboard/kpi", /Indikator kinerja akademik/],
-  ["/dashboard/visualisasi", /Pola kinerja dan perilaku belajar/],
-  ["/dashboard/monitoring", /Pemantauan setiap siswa/],
-  ["/dashboard/analisis", /Bagaimana sistem menganalisis/],
-  ["/dashboard/rekomendasi", /Rekomendasi dan dukungan keputusan/],
+  ["/dashboard", /^Dashboard Overview$/],
+  ["/dashboard/kpi", /^KPI Monitoring$/],
+  ["/dashboard/visualisasi", /^Data Visualization$/],
+  ["/dashboard/monitoring", /^Data Monitoring$/],
+  ["/dashboard/analisis", /^Intelligent Analysis$/],
+  ["/dashboard/rekomendasi", /^Decision Support$/],
   ["/dashboard/metodologi", /Jawaban 7 pertanyaan tugas/],
   ["/presentasi", /Academic Intelligence/],
 ];
@@ -62,10 +62,25 @@ describe("interaksi", () => {
   });
   it("filter level risiko menyaring tabel", async () => {
     renderAt("/dashboard/monitoring");
-    await screen.findByText(/Pemantauan setiap siswa/, {}, { timeout: 4000 });
-    fireEvent.click(screen.getAllByRole("button", { name: "Tinggi" })[0]);
+    await screen.findByText(/^Data Monitoring$/, {}, { timeout: 4000 });
+    fireEvent.change(screen.getByLabelText("Level"), { target: { value: "Tinggi" } });
     const n = data.students.filter((s: { level: string }) => s.level === "Tinggi").length;
-    expect(screen.getByText(new RegExp(`dari ${n} siswa`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`^${n} dari ${data.students.length}$`))).toBeTruthy();
+  });
+  it("tombol tema mengganti mode gelap dan terang", async () => {
+    renderAt("/dashboard");
+    await screen.findByText(/^Dashboard Overview$/, {}, { timeout: 4000 });
+    const app = document.querySelector(".app")!;
+    const before = app.getAttribute("data-theme");
+    fireEvent.click(screen.getByRole("button", { name: /Ganti ke mode/ }));
+    expect(app.getAttribute("data-theme")).not.toBe(before);
+  });
+  it("simulator rekomendasi menghitung ulang skor", async () => {
+    renderAt("/dashboard/rekomendasi");
+    await screen.findByText(/Simulasi keputusan/, {}, { timeout: 4000 });
+    const before = document.querySelector(".gauge .v")!.textContent;
+    fireEvent.change(screen.getByLabelText("Mulai dari"), { target: { value: "prestasi" } });
+    expect(document.querySelector(".gauge .v")!.textContent).not.toBe(before);
   });
   it("login salah menampilkan pesan", async () => {
     localStorage.removeItem("sinau_user");

@@ -1,221 +1,188 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowDownIcon, ArrowUpIcon, DownloadSimpleIcon, LightbulbIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
-import { Card, ClassBadge, downloadCSV, fmt, LevelBadge, PageHead, useData, type Student } from "../lib";
+import { DownloadSimpleIcon, LightbulbIcon, PulseIcon, WarningCircleIcon, WarningIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react";
+import { downloadCSV, useData, type Student } from "../lib";
+import { DataTable, type Col } from "./table";
+import { Badge, ClassTag, KELAS, num, PageHead, Panel, riskStatus, Stat } from "./ui";
 
-type SortKey = "risiko" | "engagement" | "id" | "tangan" | "materi";
-const PAGE = 12;
+const ACTS: [string, keyof Student][] = [["Angkat tangan", "tangan"], ["Akses materi", "materi"], ["Baca pengumuman", "pengumuman"], ["Diskusi", "diskusi"]];
 
-export function StudentDetail({ s, onClose, acuan }: { s: Student; onClose: () => void; acuan: Record<string, number> }) {
+export function StudentDetail({ s, onClose, acuan }: { s: Student | null; onClose: () => void; acuan: Record<string, number> }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  const acts: [string, number][] = [["Angkat tangan", s.tangan], ["Akses materi", s.materi], ["Baca pengumuman", s.pengumuman], ["Diskusi", s.diskusi]];
+  const open = !!s;
   return (
     <>
-      <div className="overlay" onClick={onClose} />
-      <aside className="drawer-panel" role="dialog" aria-modal="true" aria-label={`Profil ${s.id}`}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-          <div>
-            <span className="eyebrow">Profil siswa</span>
-            <h2 style={{ fontSize: 28 }}>{s.id}</h2>
-            <p className="muted sm">{s.jenjang} kelas {s.kelas} · rombel {s.rombel} · {s.mapel} · semester {s.semester}</p>
-          </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Tutup"><XIcon size={16} /></button>
-        </div>
-
-        <div className="card grad" style={{ margin: "18px 0", padding: 20, borderRadius: 24 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end" }}>
-            <div>
-              <div className="sm" style={{ opacity: 0.9 }}>Skor risiko</div>
-              <div className="num" style={{ fontSize: 52, fontWeight: 500, letterSpacing: "-.04em", lineHeight: 1 }}>{Math.round(s.risiko)}</div>
+      <div className={`drawer-scrim ${open ? "on" : ""}`} onClick={onClose} aria-hidden />
+      <aside className={`drawer ${open ? "on" : ""}`} role="dialog" aria-modal="true" aria-label={s ? `Profil ${s.id}` : "Profil siswa"} aria-hidden={!open}>
+        {s && (
+          <>
+            <header>
+              <div>
+                <div className="bracket">[ Profil siswa ]</div>
+                <h3>{s.id}</h3>
+                <div className="muted" style={{ fontSize: 13 }}>{s.jenjang} kelas {s.kelas} · rombel {s.rombel} · {s.mapel} · semester {s.semester}</div>
+              </div>
+              <button className="icon-btn" onClick={onClose} aria-label="Tutup profil"><XIcon size={18} /></button>
+            </header>
+            <div className="drawer-body">
+              <div className="gauge">
+                <div className="lbl">Skor risiko</div>
+                <div className="v">{num(s.risiko)}<small style={{ fontSize: 16 }}> / 100</small></div>
+                <div className="meter"><i style={{ width: `${s.risiko}%` }} /><b style={{ left: "60%" }} /></div>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: 12.5 }}>
+                  <Badge status={riskStatus(s.level)}>Risiko {s.level.toLowerCase()}</Badge>
+                  <span>Segmen: {s.segmen}</span>
+                </div>
+              </div>
+              <div className="dsec">
+                <div className="dsec-h">Peluang tiap label <span>validasi silang</span></div>
+                <dl className="kv">
+                  <div><dt>Nilai aktual</dt><dd><ClassTag c={s.aktual} /></dd></div>
+                  <div><dt>Prediksi model</dt><dd><ClassTag c={s.prediksi} /></dd></div>
+                  {([["Tinggi", s.pH], ["Sedang", s.pM], ["Rendah", s.pL]] as [string, number][]).map(([n, v]) => (
+                    <div key={n}><dt>Peluang {n}</dt><dd>{num(v)}%</dd></div>
+                  ))}
+                </dl>
+              </div>
+              <div className="dsec">
+                <div className="dsec-h">Aktivitas LMS <span>garis = median siswa Tinggi</span></div>
+                <div style={{ display: "grid", gap: 12 }}>
+                  {ACTS.map(([n, k]) => {
+                    const v = s[k] as number;
+                    const gap = v - acuan[n];
+                    return (
+                      <div key={n} style={{ display: "grid", gap: 6 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                          <span>{n}</span>
+                          <span className="mono" style={{ color: gap < -20 ? "var(--bad)" : "var(--text-2)" }}>{v} / acuan {acuan[n]}</span>
+                        </div>
+                        <div className="meter"><i style={{ width: `${v}%`, background: gap < -20 ? "var(--bad)" : "var(--accent)" }} /><b style={{ left: `${acuan[n]}%` }} /></div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="dsec">
+                <div className="dsec-h">Kehadiran dan orang tua</div>
+                <dl className="kv">
+                  <div><dt>Absen</dt><dd>{s.absen_tinggi ? <Badge status="kritis">Lebih dari 7 hari</Badge> : <Badge status="aman">7 hari atau kurang</Badge>}</dd></div>
+                  <div><dt>Wali isi survei</dt><dd>{s.survei ? "Ya" : "Belum"}</dd></div>
+                  <div><dt>Wali puas</dt><dd>{s.puas ? "Puas" : "Kurang puas"}</dd></div>
+                  <div><dt>Wali utama</dt><dd>{s.wali}</dd></div>
+                </dl>
+              </div>
+              <div className="dsec">
+                <div className="dsec-h">Rekomendasi tindakan</div>
+                <div className="list">
+                  {s.rekomendasi.map((r) => (
+                    <div className="list-item" key={r.kode} style={{ gridTemplateColumns: "auto 1fr" }}>
+                      <LightbulbIcon size={18} weight="fill" style={{ color: "var(--accent)", marginTop: 2 }} />
+                      <span>
+                        <div className="t" style={{ whiteSpace: "normal" }}>{r.aksi}</div>
+                        <div className="s" style={{ WebkitLineClamp: "unset" as any }}>{r.alasan}</div>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-            <span className="chip glass">Level {s.level}</span>
-          </div>
-          <div className="sm" style={{ marginTop: 10, opacity: 0.92 }}>Segmen: {s.segmen} · Nilai aktual <b style={{ fontWeight: 600 }}>{({ L: "Rendah", M: "Sedang", H: "Tinggi" })[s.aktual]}</b></div>
-        </div>
-
-        <h4 style={{ fontSize: 15, marginBottom: 6 }}>Peluang tiap label nilai</h4>
-        <p className="faint xs" style={{ marginBottom: 6 }}>Dihitung dengan validasi silang, jadi model tidak melihat data siswa ini saat dilatih.</p>
-        {([["Tinggi", s.pH], ["Sedang", s.pM], ["Rendah", s.pL]] as [string, number][]).map(([n, v]) => (
-          <div className="prob" key={n}>
-            <span className="muted">{n}</span>
-            <div className="progress"><span style={{ width: `${v}%` }} /></div>
-            <span className="num" style={{ textAlign: "right" }}>{fmt(v, 0)}%</span>
-          </div>
-        ))}
-
-        <h4 style={{ fontSize: 15, margin: "18px 0 6px" }}>Aktivitas LMS dibanding acuan siswa Tinggi</h4>
-        {acts.map(([n, v]) => (
-          <div className="prob" key={n} style={{ gridTemplateColumns: "118px 1fr 48px" }}>
-            <span className="muted">{n}</span>
-            <div className="progress"><span style={{ width: `${v}%` }} /><i style={{ left: `${acuan[n]}%` }} /></div>
-            <span className="num" style={{ textAlign: "right" }}>{v}</span>
-          </div>
-        ))}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0 18px" }}>
-          <span className={`badge ${s.absen_tinggi ? "bad" : "ok"}`}>Absen {s.absen_tinggi ? "> 7 hari" : "≤ 7 hari"}</span>
-          <span className={`badge ${s.survei ? "ok" : "mid"}`}>Wali {s.survei ? "isi survei" : "belum isi survei"}</span>
-          <span className={`badge ${s.puas ? "ok" : "mid"}`}>Wali {s.puas ? "puas" : "kurang puas"}</span>
-          <span className="badge ok">Wali utama: {s.wali}</span>
-        </div>
-
-        <h4 style={{ fontSize: 15, marginBottom: 10 }}>Rekomendasi tindakan</h4>
-        {s.rekomendasi.map((r) => (
-          <div className="rec-item" key={r.kode}>
-            <span className="ic"><LightbulbIcon size={16} weight="fill" /></span>
-            <div>
-              <b style={{ fontWeight: 500 }}>{r.aksi}</b>
-              <div className="muted sm">{r.alasan}</div>
-            </div>
-          </div>
-        ))}
+          </>
+        )}
       </aside>
     </>
   );
 }
 
+const opts = (xs: string[]) => xs.map((v) => ({ value: v, label: v }));
+
 export default function Monitoring() {
   const { data } = useData();
   const [params, setParams] = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  const [level, setLevel] = useState("Semua");
-  const [jenjang, setJenjang] = useState("Semua");
-  const [mapel, setMapel] = useState("Semua");
-  const [aktual, setAktual] = useState("Semua");
-  const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "risiko", dir: -1 });
-  const [page, setPage] = useState(0);
   const [sel, setSel] = useState<Student | null>(null);
+  const students: Student[] = data.students;
 
   useEffect(() => {
-    const p = params.get("q") ?? "";
-    setQ(p);
-    if (p) {
-      const hit = data.students.find((s: Student) => s.id.toLowerCase() === p.toLowerCase());
-      if (hit) setSel(hit);
-    }
-  }, [params, data]);
+    const p = params.get("q");
+    if (p) setSel(students.find((s) => s.id.toLowerCase() === p.toLowerCase()) ?? null);
+  }, [params, students]);
 
-  const mapels = useMemo(() => ["Semua", ...new Set<string>(data.students.map((s: Student) => s.mapel))].sort(), [data]);
-  const rows: Student[] = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return data.students
-      .filter((s: Student) =>
-        (!t || s.id.toLowerCase().includes(t) || s.mapel.toLowerCase().includes(t) || s.negara.toLowerCase().includes(t)) &&
-        (level === "Semua" || s.level === level) && (jenjang === "Semua" || s.jenjang === jenjang) &&
-        (mapel === "Semua" || s.mapel === mapel) && (aktual === "Semua" || s.aktual === aktual))
-      .sort((a: Student, b: Student) => (a[sort.k] > b[sort.k] ? 1 : a[sort.k] < b[sort.k] ? -1 : 0) * sort.dir);
-  }, [data, q, level, jenjang, mapel, aktual, sort]);
-  useEffect(() => setPage(0), [q, level, jenjang, mapel, aktual, sort]);
-
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  const view = rows.slice(page * PAGE, page * PAGE + PAGE);
+  const mapels = useMemo(() => [...new Set(students.map((s) => s.mapel))].sort(), [students]);
   const counts = { Tinggi: 0, Sedang: 0, Rendah: 0 } as Record<string, number>;
-  rows.forEach((s) => (counts[s.level] += 1));
-  const acc = rows.length ? (rows.filter((s) => s.aktual === s.prediksi).length / rows.length) * 100 : 0;
-
-  const th = (k: SortKey, label: string) => (
-    <th aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-      <button onClick={() => setSort((s) => ({ k, dir: s.k === k ? (-s.dir as 1 | -1) : -1 }))}>
-        {label} {sort.k === k && (sort.dir === 1 ? <ArrowUpIcon size={12} /> : <ArrowDownIcon size={12} />)}
-      </button>
-    </th>
-  );
+  students.forEach((s) => (counts[s.level] += 1));
+  const acc = (students.filter((s) => s.aktual === s.prediksi).length / students.length) * 100;
 
   const exportRows = () =>
-    downloadCSV(`sinau-monitoring-${rows.length}-siswa.csv`, rows.map((s) => ({
+    downloadCSV(`sinau-monitoring-${students.length}-siswa.csv`, [...students].sort((a, b) => b.risiko - a.risiko).map((s) => ({
       id: s.id, jenjang: s.jenjang, kelas: s.kelas, rombel: s.rombel, mapel: s.mapel, semester: s.semester,
-      skor_risiko: Math.round(s.risiko), level_risiko: s.level, nilai_aktual: s.aktual, prediksi: s.prediksi,
+      skor_risiko: Math.round(s.risiko), level_risiko: s.level, nilai_aktual: KELAS[s.aktual], prediksi: KELAS[s.prediksi],
       keterlibatan: s.engagement, absen_lebih_7: s.absen_tinggi ? "ya" : "tidak", rekomendasi_utama: s.rekomendasi[0].aksi,
     })));
 
-  return (
-    <div className="g">
-      <PageHead
-        eyebrow="Komponen 4 · Data Monitoring"
-        title="Pemantauan setiap siswa"
-        desc="Skor risiko 0–100 menggabungkan peluang nilai Rendah (bobot penuh) dan Sedang (bobot 0,35). Klik baris untuk melihat profil dan rekomendasi."
-        right={<button className="btn btn-ghost btn-sm" onClick={exportRows}><DownloadSimpleIcon size={16} /> Unduh CSV ({rows.length})</button>}
-      />
-      <div className="g-12">
-        {(["Tinggi", "Sedang", "Rendah"] as const).map((l) => (
-          <Card className="c4 kpi" key={l}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span className="l">Risiko {l.toLowerCase()}</span>
-              <LevelBadge level={l} />
-            </div>
-            <div className="v num">{counts[l]}<small>siswa</small></div>
-            <div className="faint sm">{l === "Tinggi" ? "Skor ≥ 60" : l === "Sedang" ? "Skor 30–59" : "Skor < 30"} · dari {rows.length} yang tampil</div>
-          </Card>
-        ))}
-      </div>
+  const cols: Col<Student>[] = [
+    { key: "id", label: "Siswa", sort: (s) => s.id, render: (s) => <button className="link" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }} onClick={() => setSel(s)}>{s.id}</button> },
+    { key: "kelas", label: "Kelas", nowrap: true, sort: (s) => `${s.jenjang}${s.kelas}${s.rombel}`, render: (s) => `${s.jenjang} ${s.kelas}${s.rombel}` },
+    { key: "mapel", label: "Mapel", sort: (s) => s.mapel },
+    { key: "risiko", label: "Skor risiko", num: true, sort: (s) => s.risiko, render: (s) => (
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+        <span className="meter" style={{ width: 64 }}><i style={{ width: `${s.risiko}%`, background: s.level === "Tinggi" ? "var(--bad)" : s.level === "Sedang" ? "var(--warn)" : "var(--good)" }} /></span>
+        <b>{num(s.risiko)}</b>
+      </span>
+    ) },
+    { key: "level", label: "Level", sort: (s) => s.risiko, render: (s) => <Badge status={riskStatus(s.level)} icon={false}>{s.level}</Badge> },
+    { key: "aktual", label: "Nilai aktual", sort: (s) => s.aktual, render: (s) => <ClassTag c={s.aktual} /> },
+    { key: "prediksi", label: "Prediksi", sort: (s) => s.prediksi, render: (s) => <ClassTag c={s.prediksi} /> },
+    { key: "engagement", label: "Keterlibatan", num: true, sort: (s) => s.engagement, render: (s) => num(s.engagement, 1) },
+    { key: "absen", label: "Absen", sort: (s) => s.absen_tinggi, render: (s) => (s.absen_tinggi ? <span style={{ color: "var(--bad)", whiteSpace: "nowrap" }}>&gt; 7 hari</span> : <span className="muted">≤ 7 hari</span>) },
+    { key: "rek", label: "Rekomendasi utama", render: (s) => <span className="muted" style={{ fontSize: 13 }}>{s.rekomendasi[0].aksi}</span> },
+  ];
 
-      <Card>
-        <div className="filters" style={{ marginBottom: 14 }}>
-          <div className="search" style={{ minWidth: 220, flex: "1 1 220px", height: 38 }}>
-            <MagnifyingGlassIcon size={15} className="faint" />
-            <input placeholder="Cari ID, mapel, atau negara" value={q} onChange={(e) => { setQ(e.target.value); if (params.get("q")) setParams({}); }} aria-label="Cari di tabel" />
-          </div>
-          <div className="seg" role="group" aria-label="Level risiko">
-            {["Semua", "Tinggi", "Sedang", "Rendah"].map((o) => <button key={o} className={level === o ? "on" : ""} onClick={() => setLevel(o)} aria-pressed={level === o}>{o}</button>)}
-          </div>
-          <select className="select" value={jenjang} onChange={(e) => setJenjang(e.target.value)} aria-label="Jenjang">
-            {["Semua", "SD", "SMP", "SMA"].map((o) => <option key={o} value={o}>{o === "Semua" ? "Semua jenjang" : o}</option>)}
-          </select>
-          <select className="select" value={mapel} onChange={(e) => setMapel(e.target.value)} aria-label="Mata pelajaran">
-            {mapels.map((o) => <option key={o} value={o}>{o === "Semua" ? "Semua mapel" : o}</option>)}
-          </select>
-          <select className="select" value={aktual} onChange={(e) => setAktual(e.target.value)} aria-label="Nilai aktual">
-            <option value="Semua">Semua nilai</option><option value="H">Tinggi</option><option value="M">Sedang</option><option value="L">Rendah</option>
-          </select>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                {th("id", "ID")}
-                <th>Kelas</th>
-                <th>Mapel</th>
-                {th("risiko", "Skor risiko")}
-                <th>Level</th>
-                <th>Nilai aktual</th>
-                <th>Prediksi</th>
-                {th("engagement", "Keterlibatan")}
-                <th>Absen</th>
-                <th className="hide-md">Rekomendasi utama</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.map((s) => (
-                <tr key={s.id} onClick={() => setSel(s)} className={sel?.id === s.id ? "sel" : ""} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSel(s)}>
-                  <td><b style={{ fontWeight: 500 }}>{s.id}</b></td>
-                  <td>{s.jenjang} {s.kelas}{s.rombel}</td>
-                  <td>{s.mapel}</td>
-                  <td><div className="riskbar"><div className="progress"><span style={{ width: `${s.risiko}%` }} /></div><span className="num">{Math.round(s.risiko)}</span></div></td>
-                  <td><LevelBadge level={s.level} /></td>
-                  <td><ClassBadge c={s.aktual} /></td>
-                  <td><ClassBadge c={s.prediksi} /></td>
-                  <td className="num">{fmt(s.engagement)}</td>
-                  <td>{s.absen_tinggi ? <span className="badge bad">&gt; 7 hari</span> : <span className="faint sm">≤ 7 hari</span>}</td>
-                  <td className="hide-md muted sm" style={{ maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis" }}>{s.rekomendasi[0].aksi}</td>
-                </tr>
-              ))}
-              {!view.length && <tr><td colSpan={10} className="muted" style={{ textAlign: "center", padding: 40 }}>Tidak ada siswa yang cocok dengan filter ini.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-        <div className="pager">
-          <span className="faint sm">Menampilkan {rows.length ? page * PAGE + 1 : 0}–{Math.min(rows.length, (page + 1) * PAGE)} dari {rows.length} siswa · prediksi tepat {fmt(acc)}%</span>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button className="btn btn-ghost btn-sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Sebelumnya</button>
-            <span className="sm num">{page + 1} / {pages}</span>
-            <button className="btn btn-ghost btn-sm" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>Berikutnya</button>
-          </div>
-        </div>
-      </Card>
-      {sel && <StudentDetail s={sel} acuan={data.acuan_tinggi} onClose={() => { setSel(null); if (params.get("q")) setParams({}); }} />}
-    </div>
+  return (
+    <>
+      <PageHead
+        icon={<PulseIcon size={14} weight="fill" />}
+        kicker="Data Monitoring"
+        judul="Monitoring siswa"
+        desc="Skor risiko 0–100 menggabungkan peluang nilai Rendah (bobot penuh) dan Sedang (bobot 0,35). Klik ID siswa untuk membuka profil dan rekomendasinya."
+        right={<button className="btn-s" onClick={exportRows}><DownloadSimpleIcon size={16} /> Unduh CSV</button>}
+      />
+      <div className="grid g4">
+        <Stat hero label="Risiko tinggi" value={num(counts.Tinggi)} unit="siswa" icon={<WarningCircleIcon size={18} weight="bold" />}>
+          <span className="d">skor 60 ke atas · bantu minggu ini</span>
+        </Stat>
+        <Stat label="Risiko sedang" value={num(counts.Sedang)} unit="siswa" icon={<WarningIcon size={18} weight="bold" />}>
+          <span className="d">skor 30–59 · pantau berkala</span>
+        </Stat>
+        <Stat label="Risiko rendah" value={num(counts.Rendah)} unit="siswa" icon={<CheckCircleIcon size={18} weight="bold" />}>
+          <span className="d">skor di bawah 30</span>
+        </Stat>
+        <Stat label="Prediksi tepat" value={num(acc, 1)} unit="%" icon={<PulseIcon size={18} weight="bold" />}>
+          <span className="d">label prediksi sama dengan label aktual</span>
+        </Stat>
+      </div>
+      <Panel title="Daftar siswa" sub={`${students.length} siswa, diurutkan dari skor risiko tertinggi`} icon={<PulseIcon size={18} />}>
+        <DataTable
+          rows={[...students].sort((a, b) => b.risiko - a.risiko)}
+          rowKey={(s) => s.id}
+          cols={cols}
+          search={(s) => `${s.id} ${s.mapel} ${s.negara} ${s.jenjang}`}
+          searchLabel="Cari ID, mapel, atau negara"
+          wideSearch
+          pageSize={12}
+          maxHeight="none"
+          filters={[
+            { label: "Level", options: opts(["Tinggi", "Sedang", "Rendah"]), test: (s, v) => s.level === v },
+            { label: "Jenjang", options: opts(["SD", "SMP", "SMA"]), test: (s, v) => s.jenjang === v },
+            { label: "Mapel", options: opts(mapels), test: (s, v) => s.mapel === v },
+            { label: "Nilai aktual", options: [{ value: "H", label: "Tinggi" }, { value: "M", label: "Sedang" }, { value: "L", label: "Rendah" }], test: (s, v) => s.aktual === v },
+          ]}
+        />
+      </Panel>
+      <StudentDetail s={sel} acuan={data.acuan_tinggi} onClose={() => { setSel(null); if (params.get("q")) setParams({}); }} />
+    </>
   );
 }

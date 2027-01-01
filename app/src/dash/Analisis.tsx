@@ -1,181 +1,197 @@
-import { useMemo, useState } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState } from "react";
 import {
-  Bar, BarChart, CartesianGrid, Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, Legend as RLegend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { InfoIcon, TrophyIcon } from "@phosphor-icons/react";
-import { Card, fmt, LevelBadge, PageHead, TickGauge, useData, usePalette } from "../lib";
-import { predict, riskScore, type SimInput } from "../predict";
-import { Tip } from "./charts";
+import { BrainIcon, CrosshairIcon, GraphIcon, ListNumbersIcon, ScalesIcon, TargetIcon, TrophyIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { useData } from "../lib";
+import { Badge, KELAS, num, PageHead, Panel, Seg, Stat, Tip, useChart } from "./ui";
 
 type Eval = { model: string; cv_acc: number; cv_acc_sd: number; cv_f1: number; test_acc: number; test_f1: number; f1_L: number };
-
-const SLIDERS: [keyof SimInput, string][] = [
-  ["raisedhands", "Angkat tangan di kelas"],
-  ["VisITedResources", "Akses materi LMS"],
-  ["AnnouncementsView", "Baca pengumuman"],
-  ["Discussion", "Ikut diskusi"],
-];
+const ACT_KEYS = ["raisedhands", "VisITedResources", "AnnouncementsView", "Discussion"];
+const ACT_NAMES = ["Angkat tangan", "Akses materi", "Baca pengumuman", "Diskusi"];
 
 export default function Analisis() {
   const { data } = useData();
-  const P = usePalette();
+  const [tab, setTab] = useState<"klasifikasi" | "faktor" | "segmen">("klasifikasi");
   const m = data.model;
-  const [x, setX] = useState<SimInput>({ raisedhands: 20, VisITedResources: 25, AnnouncementsView: 15, Discussion: 30, AbsenHigh: 1, Survey: 0, Puas: 0 });
-  const p = useMemo(() => predict(data.simulator, x), [data, x]);
-  const risk = riskScore(p);
-  const level = risk >= 60 ? "Tinggi" : risk >= 30 ? "Sedang" : "Rendah";
-  const label = (Object.entries(p) as [string, number][]).sort((a, b) => b[1] - a[1])[0][0] as "L" | "M" | "H";
+  const best: Eval = m.evaluasi.find((e: Eval) => e.model === m.terbaik);
+  return (
+    <>
+      <PageHead
+        icon={<BrainIcon size={14} weight="fill" />}
+        kicker="Intelligent Analysis"
+        judul="Analisis cerdas"
+        desc="Tiga metode yang mengubah data LMS menjadi informasi: klasifikasi label nilai, faktor yang paling berpengaruh, dan segmentasi pola belajar."
+        right={
+          <Seg label="Metode analisis" value={tab} onChange={setTab} options={[
+            { value: "klasifikasi", label: "Klasifikasi" },
+            { value: "faktor", label: "Faktor" },
+            { value: "segmen", label: "Segmentasi" },
+          ]} />
+        }
+      />
+      <div className="grid g4">
+        <Stat hero label={`Akurasi ${m.terbaik}`} value={num(best.cv_acc, 1)} unit="%" icon={<TargetIcon size={18} weight="bold" />}>
+          <span className="d">validasi silang 5 lipatan · ± {num(best.cv_acc_sd, 1)}</span>
+        </Stat>
+        <Stat label="F1 makro" value={num(best.cv_f1, 1)} unit="%" icon={<ScalesIcon size={18} weight="bold" />}>
+          <span className="d">rata-rata 3 label, adil untuk label minoritas</span>
+        </Stat>
+        <Stat label="Recall nilai Rendah" value={num(m.recall_L, 0)} unit="%" icon={<CrosshairIcon size={18} weight="bold" />}>
+          <span className="d">presisi {num(m.precision_L, 0)}% · {m.uji} siswa data uji</span>
+        </Stat>
+        <Stat label="Tebakan dasar" value={num(m.baseline, 1)} unit="%" icon={<ListNumbersIcon size={18} weight="bold" />}>
+          <span className="d">selalu menebak label terbanyak</span>
+        </Stat>
+      </div>
+      {tab === "klasifikasi" && <Klasifikasi />}
+      {tab === "faktor" && <Faktor />}
+      {tab === "segmen" && <Segmen />}
+    </>
+  );
+}
 
-  const radar = ["Angkat tangan", "Akses materi", "Baca pengumuman", "Diskusi"].map((n, i) => {
-    const key = ["raisedhands", "VisITedResources", "AnnouncementsView", "Discussion"][i];
+function Klasifikasi() {
+  const { data } = useData();
+  const m = data.model;
+  const cmMax = Math.max(...m.confusion.flat());
+  return (
+    <div className="grid g-2-1">
+      <Panel title="Perbandingan model klasifikasi" sub={`Validasi silang 5 lipatan pada 480 siswa, lalu uji pada ${m.uji} siswa yang tidak dipakai melatih`} icon={<TrophyIcon size={18} />}
+        note={`${m.terbaik} dipakai karena F1 makro validasi silangnya tertinggi dan koefisiennya mudah dijelaskan ke guru. Random Forest lebih tinggi di satu data uji, tetapi hasil satu pembagian data kurang stabil dibanding rata-rata 5 lipatan.`}>
+        <div className="tbl-wrap" style={{ maxHeight: "none" }}>
+          <table className="tbl">
+            <thead>
+              <tr><th>Model</th><th className="num">Akurasi CV</th><th className="num">F1 makro CV</th><th className="num">Akurasi uji</th><th className="num">F1 Rendah</th></tr>
+            </thead>
+            <tbody>
+              {m.evaluasi.map((e: Eval) => (
+                <tr key={e.model}>
+                  <td>
+                    <b>{e.model}</b>{" "}
+                    {e.model === m.terbaik && <Badge status="aman" icon={false}>Dipakai</Badge>}
+                  </td>
+                  <td className="num">{num(e.cv_acc, 1)}% <span className="muted" style={{ fontSize: 11 }}>± {num(e.cv_acc_sd, 1)}</span></td>
+                  <td className="num">{num(e.cv_f1, 1)}%</td>
+                  <td className="num">{num(e.test_acc, 1)}%</td>
+                  <td className="num">{num(e.f1_L, 1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+      <Panel title="Matriks konfusi" sub={`${m.terbaik} · ${m.uji} siswa data uji`} icon={<GraphIcon size={18} />}
+        note="Hijau = prediksi benar, merah = salah. Recall Rendah adalah porsi siswa bernilai Rendah yang tertangkap: paling penting untuk deteksi dini.">
+        <div style={{ display: "grid", gridTemplateColumns: "92px repeat(3, 1fr)", gap: 6, fontSize: 13 }} role="table" aria-label="Matriks konfusi">
+          <div className="mono" style={{ fontSize: 9.5, color: "var(--text-3)", alignSelf: "end" }}>Aktual / Prediksi</div>
+          {m.kelas.map((k: "L" | "M" | "H") => <div key={k} className="mono" style={{ textAlign: "center", color: "var(--text-2)" }}>{KELAS[k]}</div>)}
+          {m.confusion.map((row: number[], i: number) => (
+            <div key={i} style={{ display: "contents" }}>
+              <div className="mono" style={{ color: "var(--text-2)", alignSelf: "center" }}>{KELAS[m.kelas[i] as "L" | "M" | "H"]}</div>
+              {row.map((v, j) => (
+                <div key={j} style={{ background: i === j ? "var(--good-soft)" : "var(--bad-soft)", color: i === j ? "var(--good)" : v ? "var(--bad)" : "var(--text-3)", padding: "16px 8px", textAlign: "center", fontFamily: "var(--display)", fontStretch: "125%", fontWeight: 800, fontSize: 20, opacity: 0.55 + (v / cmMax) * 0.45 }}>{v}</div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function Faktor() {
+  const { data } = useData();
+  const c = useChart();
+  const m = data.model;
+  const sim = data.simulator;
+  const iL = sim.kelas.indexOf("L");
+  const iH = sim.kelas.indexOf("H");
+  const coef = sim.fitur.map((f: string, i: number) => ({
+    fitur: ({ raisedhands: "Angkat tangan", VisITedResources: "Akses materi", AnnouncementsView: "Baca pengumuman", Discussion: "Diskusi", AbsenHigh: "Absen > 7 hari", Survey: "Wali isi survei", Puas: "Wali puas" } as Record<string, string>)[f] ?? f,
+    nilai: sim.coef[iL][i] - sim.coef[iH][i],
+  })).sort((a: any, b: any) => b.nilai - a.nilai);
+  return (
+    <div className="grid g2">
+      <Panel title="Faktor paling berpengaruh" sub="Permutation importance: turunnya F1 saat faktor diacak, poin persen" icon={<ListNumbersIcon size={18} />}
+        note={`Absen lebih dari 7 hari menurunkan F1 paling banyak (${num(m.importance[0].nilai, 1)} poin). Artinya tanpa data kehadiran, model paling kehilangan kemampuan membedakan siswa.`}>
+        <div className="chart" style={{ minHeight: 340 }}>
+          <ResponsiveContainer>
+            <BarChart data={m.importance.slice(0, 8)} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }}>
+              <CartesianGrid horizontal={false} stroke={c.grid} />
+              <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
+              <YAxis type="category" dataKey="fitur" width={128} tick={{ ...c.AX, fontSize: 11 }} tickLine={false} axisLine={false} />
+              <Tooltip content={<Tip fmt={(v: number) => `${num(v, 1)} poin`} lbl={(p: any) => p.fitur} />} cursor={{ fill: c.cursor }} />
+              <Bar dataKey="nilai" name="Penurunan F1" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "JetBrains Mono, monospace", formatter: (v: unknown) => num(Number(v), 1) }}>
+                {m.importance.slice(0, 8).map((x: any, i: number) => <Cell key={x.fitur} fill={i === 0 ? c.accent : c.muted} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Panel>
+      <Panel title="Arah pengaruh faktor" sub="Koefisien model simulator: kenaikan 1 simpangan baku terhadap peluang Rendah dibanding Tinggi" icon={<ScalesIcon size={18} />}
+        note="Batang merah muda menaikkan peluang nilai Rendah; batang ungu menurunkannya. Koefisien inilah yang dipakai simulator di halaman Rekomendasi.">
+        <div className="chart" style={{ minHeight: 340 }}>
+          <ResponsiveContainer>
+            <BarChart data={coef} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }}>
+              <CartesianGrid horizontal={false} stroke={c.grid} />
+              <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
+              <YAxis type="category" dataKey="fitur" width={128} tick={{ ...c.AX, fontSize: 11 }} tickLine={false} axisLine={false} />
+              <Tooltip content={<Tip fmt={(v: number) => num(v, 2)} lbl={(p: any) => p.fitur} />} cursor={{ fill: c.cursor }} />
+              <Bar dataKey="nilai" name="Koefisien" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "JetBrains Mono, monospace", formatter: (v: unknown) => num(Number(v), 2) }}>
+                {coef.map((x: any) => <Cell key={x.fitur} fill={x.nilai > 0 ? c.rendah : c.accent} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function Segmen() {
+  const { data } = useData();
+  const c = useChart();
+  const seg = data.segmen;
+  const colors = [c.tinggi, c.sedang, c.rendah];
+  const radar = ACT_NAMES.map((n, i) => {
     const o: Record<string, number | string> = { metrik: n };
-    data.segmen.daftar.forEach((s: { nama: string; profil: Record<string, number> }) => (o[s.nama] = s.profil[key]));
+    seg.daftar.forEach((s: any) => (o[s.nama] = s.profil[ACT_KEYS[i]]));
     return o;
   });
-  const segColors = [P.Tinggi, P.Sedang, P.Rendah];
-  const cmMax = Math.max(...m.confusion.flat());
-  const names = { L: "Rendah", M: "Sedang", H: "Tinggi" } as const;
-
   return (
-    <div className="g">
-      <PageHead
-        eyebrow="Komponen 5 · Intelligent Analysis"
-        title="Bagaimana sistem menganalisis"
-        desc="Klasifikasi memprediksi label nilai tiap siswa; klasterisasi mengelompokkan pola belajar; simulator menguji skenario secara langsung."
-      />
-
-      <div className="g-12">
-        <Card className="c7" title="Perbandingan model klasifikasi" sub={`Validasi silang 5 lipatan pada 480 siswa, lalu uji pada ${m.uji} siswa yang tidak dipakai melatih`}>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Model</th><th>Akurasi CV</th><th>F1 makro CV</th><th>Akurasi uji</th><th>F1 kelas Rendah (uji)</th></tr>
-              </thead>
-              <tbody>
-                {m.evaluasi.map((e: Eval) => (
-                  <tr key={e.model} style={{ cursor: "default" }}>
-                    <td>
-                      <b style={{ fontWeight: 500 }}>{e.model}</b>{" "}
-                      {e.model === m.terbaik && <span className="badge ok" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><TrophyIcon size={12} weight="fill" /> Dipakai</span>}
-                    </td>
-                    <td className="num">{fmt(e.cv_acc)}% <span className="faint xs">± {fmt(e.cv_acc_sd)}</span></td>
-                    <td className="num">{fmt(e.cv_f1)}%</td>
-                    <td className="num">{fmt(e.test_acc)}%</td>
-                    <td className="num">{fmt(e.f1_L)}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="callout" style={{ marginTop: 16 }}>
-            <InfoIcon size={18} />
-            <span>
-              {m.terbaik} dipilih karena F1 makro validasi silang tertinggi, dan koefisiennya mudah dijelaskan ke guru. Acuan tanpa model (selalu menebak "Sedang") hanya {fmt(m.baseline)}% akurat.
-              Random Forest lebih tinggi di satu data uji, tetapi hasil satu pembagian data kurang stabil dibanding rata-rata 5 lipatan.
-            </span>
-          </div>
-        </Card>
-        <Card className="c5" title="Matriks kebingungan" sub={`${m.terbaik} pada ${m.uji} siswa data uji`}>
-          <div className="cm" role="table" aria-label="Matriks kebingungan">
-            <div className="h">Aktual ↓ / Prediksi →</div>
-            {m.kelas.map((c: "L" | "M" | "H") => <div className="h" key={c}>{names[c]}</div>)}
-            {m.confusion.map((row: number[], i: number) => (
-              <div key={i} style={{ display: "contents" }}>
-                <div className="h" style={{ textAlign: "left" }}>{names[m.kelas[i] as "L" | "M" | "H"]}</div>
-                {row.map((v, j) => {
-                  const a = v / cmMax;
-                  return (
-                    <div key={j} className="num" style={{ background: i === j ? `rgba(142,156,219,${0.15 + a * 0.75})` : `rgba(240,141,175,${v ? 0.1 + a * 0.5 : 0.05})`, fontWeight: 500, fontSize: 18, color: i === j && a > 0.6 ? "#fff" : "inherit" }}>{v}</div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-          <div className="g" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 16, gap: 10 }}>
-            <div className="mini-row"><span className="muted sm">Recall Rendah</span><b className="num" style={{ fontWeight: 500 }}>{fmt(m.recall_L)}%</b></div>
-            <div className="mini-row"><span className="muted sm">Presisi Rendah</span><b className="num" style={{ fontWeight: 500 }}>{fmt(m.precision_L)}%</b></div>
-          </div>
-          <p className="faint xs" style={{ marginTop: 10 }}>Recall Rendah: dari siswa yang benar-benar bernilai Rendah, berapa persen tertangkap model. Ini yang paling penting untuk deteksi dini.</p>
-        </Card>
-      </div>
-
-      <div className="g-12">
-        <Card className="c6" title="Faktor paling berpengaruh" sub="Permutation importance: turunnya F1 saat faktor diacak (poin persen)">
-          <div style={{ height: 330 }}>
-            <ResponsiveContainer>
-              <BarChart data={m.importance.slice(0, 8)} layout="vertical" margin={{ left: 8, right: 24 }}>
-                <CartesianGrid horizontal={false} stroke={P.grid} />
-                <XAxis type="number" tickLine={false} axisLine={false} />
-                <YAxis type="category" dataKey="fitur" width={128} tickLine={false} axisLine={false} tick={{ fontSize: 13 }} />
-                <Tooltip content={<Tip unit=" poin" />} cursor={{ fill: P.cursor }} />
-                <Bar dataKey="nilai" name="Penurunan F1" fill="url(#gi)" radius={[10, 10, 10, 10]} />
-                <defs>
-                  <linearGradient id="gi" x1="0" x2="1"><stop offset="0" stopColor="#F08DAF" /><stop offset="1" stopColor="#8E9CDB" /></linearGradient>
-                </defs>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card className="c6" title="Segmentasi pola belajar (K-Means)" sub={`k = ${data.segmen.k}, silhouette ${fmt(data.segmen.silhouette[String(data.segmen.k)], 3)}`}>
-          <div style={{ height: 300 }}>
-            <ResponsiveContainer>
-              <RadarChart data={radar} outerRadius="72%">
-                <PolarGrid stroke={P.grid} />
-                <PolarAngleAxis dataKey="metrik" tick={{ fontSize: 12, fill: P.text2 }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                {data.segmen.daftar.map((s: { nama: string }, i: number) => (
-                  <Radar key={s.nama} name={s.nama} dataKey={s.nama} stroke={segColors[i]} fill={segColors[i]} fillOpacity={0.22} strokeWidth={2} />
-                ))}
-                <Legend wrapperStyle={{ fontSize: 13 }} />
-                <Tooltip content={<Tip />} />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="faint xs">Silhouette k=2 sedikit lebih tinggi, tetapi tiga segmen dipilih karena lebih mudah diterjemahkan menjadi tindakan guru.</p>
-        </Card>
-      </div>
-
-      <Card title="Simulator prediksi" sub={`Geser nilai aktivitas untuk melihat perubahan prediksi. Model regresi logistik 7 fitur, akurasi CV ${fmt(data.simulator.cv_acc)}%.`}>
-        <div className="g-12">
-          <div className="c7">
-            {SLIDERS.map(([k, n]) => (
-              <div className="slider" key={k}>
-                <div className="row"><label htmlFor={k}>{n}</label><b className="num" style={{ fontWeight: 500 }}>{x[k]}</b></div>
-                <input id={k} type="range" min={0} max={100} value={x[k]} onChange={(e) => setX({ ...x, [k]: Number(e.target.value) })} />
-              </div>
-            ))}
-            <div className="toggle-row">
-              {([["AbsenHigh", "Absen > 7 hari"], ["Survey", "Wali isi survei"], ["Puas", "Wali puas"]] as [keyof SimInput, string][]).map(([k, n]) => (
-                <div className="seg" key={k} role="group" aria-label={n}>
-                  <span className="sm muted" style={{ padding: "7px 10px" }}>{n}</span>
-                  <button className={x[k] === 1 ? "on" : ""} onClick={() => setX({ ...x, [k]: 1 })} aria-pressed={x[k] === 1}>Ya</button>
-                  <button className={x[k] === 0 ? "on" : ""} onClick={() => setX({ ...x, [k]: 0 })} aria-pressed={x[k] === 0}>Tidak</button>
-                </div>
+    <div className="grid g-2-1">
+      <Panel title="Profil aktivitas tiap segmen" sub={`K-Means k = ${seg.k} pada 4 aktivitas LMS, silhouette ${num(seg.silhouette[String(seg.k)], 3)}`} icon={<UsersThreeIcon size={18} />}
+        note={`Silhouette k = 2 sedikit lebih tinggi (${num(seg.silhouette["2"], 3)}), tetapi tiga segmen dipilih karena lebih mudah diterjemahkan menjadi tindakan guru.`}>
+        <div className="chart" style={{ minHeight: 340 }}>
+          <ResponsiveContainer>
+            <RadarChart data={radar} outerRadius="72%">
+              <PolarGrid stroke={c.grid} />
+              <PolarAngleAxis dataKey="metrik" tick={{ ...c.AX, fontSize: 11, fill: c.text2 }} />
+              <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+              {seg.daftar.map((s: any, i: number) => (
+                <Radar key={s.nama} name={s.nama} dataKey={s.nama} stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} />
               ))}
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
-              <button className="btn btn-ghost btn-sm" onClick={() => setX({ raisedhands: 20, VisITedResources: 25, AnnouncementsView: 15, Discussion: 30, AbsenHigh: 1, Survey: 0, Puas: 0 })}>Contoh siswa berisiko</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setX({ raisedhands: 70, VisITedResources: 80, AnnouncementsView: 55, Discussion: 55, AbsenHigh: 0, Survey: 1, Puas: 1 })}>Contoh siswa berprestasi</button>
-            </div>
-          </div>
-          <div className="c5">
-            <div className="card" style={{ background: "var(--surface-2)", boxShadow: "none" }}>
-              <TickGauge value={risk} label={<span className="num">{Math.round(risk)}</span>} sub="skor risiko" size={230} />
-              <div style={{ textAlign: "center", margin: "10px 0 14px" }}>
-                <LevelBadge level={level} /> <span className="muted sm">Prediksi label: <b style={{ fontWeight: 500, color: "var(--ink)" }}>{names[label]}</b></span>
-              </div>
-              {(["H", "M", "L"] as const).map((c) => (
-                <div className="prob" key={c}>
-                  <span className="muted">{names[c]}</span>
-                  <div className="progress"><span style={{ width: `${p[c]}%` }} /></div>
-                  <span className="num" style={{ textAlign: "right" }}>{fmt(p[c], 0)}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
+              <RLegend wrapperStyle={{ fontSize: 12, fontFamily: "JetBrains Mono, monospace" }} />
+              <Tooltip content={<Tip fmt={(v: number) => num(v, 1)} lbl={(p: any) => p.metrik} />} />
+            </RadarChart>
+          </ResponsiveContainer>
         </div>
-      </Card>
+      </Panel>
+      <Panel title="Isi tiap segmen" sub="Jumlah siswa dan porsi bernilai Rendah" icon={<GraphIcon size={18} />}>
+        <div className="list fill">
+          {seg.daftar.map((s: any, i: number) => (
+            <div className="list-item" key={s.nama}>
+              <span>
+                <div className="t" style={{ display: "flex", alignItems: "center", gap: 8 }}><i style={{ width: 10, height: 10, background: colors[i], display: "inline-block" }} />{s.nama}</div>
+                <div className="s">{num(s.persen_L, 1)}% bernilai Rendah · keterlibatan rata-rata {num(s.engagement, 1)} · {num(s.absen_tinggi, 0)}% absen lebih dari 7 hari</div>
+              </span>
+              <span className="k">{s.jumlah}<small>siswa</small></span>
+            </div>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
 }

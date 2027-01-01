@@ -20,7 +20,7 @@ export default function Login() {
   };
 
   return (
-    <div className="login">
+    <div className="site login">
       <div className="login-art">
         <Link to="/" className="chip glass" style={{ width: "fit-content", textDecoration: "none" }}>
           <ArrowLeftIcon size={14} /> Kembali ke beranda

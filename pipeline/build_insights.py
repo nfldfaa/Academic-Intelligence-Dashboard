@@ -318,6 +318,130 @@ def main(src: str, out: str) -> None:
          "dampak": "Menaikkan rata-rata keterlibatan menuju target 60."},
     ]
 
+    # ---------- KPI bergaya kartu (status terhadap target) + rincian per jenjang & semester ----------
+    def kpi_val(g: pd.DataFrame, kid: str) -> float:
+        return {
+            "lulus": (g.Class != "L").mean() * 100, "tinggi": (g.Class == "H").mean() * 100,
+            "absen": g.AbsenHigh.mean() * 100, "engage": g.Engagement.mean(),
+            "wali": g.Survey.mean() * 100, "puas": g.Puas.mean() * 100,
+        }[kid]
+
+    KPI_DEF = [
+        ("lulus", "Lulus KKM (nilai ≥ 70)", "%", 85, "naik", "Persentase siswa bernilai Sedang atau Tinggi.", "Target 85% adalah asumsi kelompok: sekitar 1 dari 7 siswa masih boleh di bawah KKM sebelum remedial."),
+        ("tinggi", "Nilai Tinggi (90–100)", "%", 35, "naik", "Persentase siswa dengan label Tinggi.", "Target 35% mengikuti proporsi kelas unggulan yang lazim; asumsi kelompok."),
+        ("absen", "Absen lebih dari 7 hari", "%", 25, "turun", "Persentase siswa yang absen lebih dari 7 hari dalam satu semester.", "Target ≤ 25%: absen adalah faktor terkuat nilai Rendah, jadi batasnya dibuat ketat."),
+        ("engage", "Keterlibatan LMS", "poin", 60, "naik", "Rata-rata 4 aktivitas LMS (angkat tangan, akses materi, pengumuman, diskusi), skala 0–100.", "Target 60 poin mendekati rata-rata siswa bernilai Sedang–Tinggi."),
+        ("wali", "Wali mengisi survei", "%", 75, "naik", "Persentase orang tua yang mengisi survei sekolah.", "Target 75% sebagai tanda keterlibatan orang tua; asumsi kelompok."),
+        ("puas", "Kepuasan wali", "%", 80, "naik", "Persentase orang tua yang menilai sekolah baik.", "Target 80% mengikuti standar survei kepuasan layanan sekolah; asumsi kelompok."),
+    ]
+
+    def status(v: float, t: float, arah: str) -> str:
+        ok = v >= t if arah == "naik" else v <= t
+        if ok:
+            return "aman"
+        gap = (t - v) / t if arah == "naik" else (v - t) / t
+        return "waspada" if gap <= 0.15 else "kritis"
+
+    kpi_list = []
+    for kid, nama, sat, tgt, arah, desk, cat in KPI_DEF:
+        v = kpi_val(df, kid)
+        kpi_list.append({
+            "id": kid, "nama": nama, "satuan": sat, "nilai": r(v), "target": tgt, "arah_baik": arah, "deskripsi": desk, "catatan_target": cat,
+            "status": status(v, tgt, arah),
+            "per_jenjang": [{"label": j, "nilai": r(kpi_val(df[df.Stage == j], kid))} for j in ["SD", "SMP", "SMA"]],
+            "per_semester": [{"label": sname, "nilai": r(kpi_val(df[df.SemesterID == sname], kid))} for sname in ["Ganjil", "Genap"]],
+            "per_mapel": sorted([{"label": t, "nilai": r(kpi_val(g, kid)), "n": int(len(g))} for t, g in df.groupby("TopicID")], key=lambda d: -d["n"]),
+        })
+
+    # ---------- rekomendasi terukur (skor prioritas) ----------
+    base_risk = df["Risk"].values
+
+    def sim_risk(frame: pd.DataFrame) -> np.ndarray:
+        pr = lr.predict_proba(sc.transform(frame[SIM]))
+        cls = list(lr.classes_)
+        return pr[:, cls.index("L")] * 100 + pr[:, cls.index("M")] * 35
+
+    sim_base = sim_risk(df)
+
+    def scenario(mask: pd.Series, change) -> tuple[int, int]:
+        f = df.copy()
+        f.loc[mask] = change(f.loc[mask].copy())
+        adj = np.clip(base_risk + (sim_risk(f) - sim_base), 0, 100)
+        return int(((base_risk >= 60) & (adj < 60)).sum()), int(mask.sum())
+
+    def set_col(col, val):
+        def fn(g):
+            g[col] = val
+            return g
+        return fn
+
+    def add_col(col, d, cap=100):
+        def fn(g):
+            g[col] = np.minimum(cap, g[col] + d)
+            return g
+        return fn
+
+    recs, rec_masks = [], []
+    turun, sasaran = scenario(df.AbsenHigh == 1, set_col("AbsenHigh", 0))
+    rec_masks.append(df.AbsenHigh == 1)
+    recs.append(("Kehadiran", f"Program kehadiran untuk {sasaran} siswa absen > 7 hari",
+                 f"{idn(absen_L)}% siswa yang absen > 7 hari bernilai Rendah, dibanding {idn(hadir_L)}% siswa yang hadir rutin. Absen adalah faktor terkuat di model.",
+                 "Wali kelas menghubungi orang tua saat absen ke-4, lalu konseling BK saat absen ke-7. Pantau rekap absen setiap Jumat.", turun, sasaran))
+    hr = df.RiskLevel == "Tinggi"
+    rec_masks.append(hr)
+    recs.append(("Intervensi siswa", f"Rencana belajar 4 minggu untuk {int(hr.sum())} siswa risiko tinggi",
+                 f"Model memberi skor risiko ≥ 60 pada {int(hr.sum())} siswa ({idn(hr.mean() * 100)}%); {int((df[hr].Class == 'L').sum())} di antaranya memang bernilai Rendah.",
+                 "Pakai daftar tindakan per siswa di menu Monitoring Data, evaluasi mingguan bersama guru BK.", int(hr.sum()), int(hr.sum())))
+    turun, sasaran = scenario(df.Survey == 0, set_col("Survey", 1))
+    rec_masks.append(df.Survey == 0)
+    recs.append(("Peran orang tua", f"Libatkan {sasaran} orang tua yang belum aktif",
+                 f"Siswa yang walinya tidak mengisi survei: {idn(surv_no_L)}% bernilai Rendah, dibanding {idn(surv_yes_L)}% bila wali mengisi.",
+                 "Kirim ringkasan progres bulanan ke wali dan undang ke pertemuan kelas tiap akhir bulan.", turun, sasaran))
+    low_res = df.VisITedResources < 50
+    turun, sasaran = scenario(low_res, add_col("VisITedResources", 20))
+    rec_masks.append(low_res)
+    recs.append(("Keterlibatan LMS", f"Checklist materi LMS mingguan untuk {sasaran} siswa",
+                 f"{sasaran} siswa membuka materi kurang dari 50 kali, padahal median siswa bernilai Tinggi {int(ref['VisITedResources'])} kali. Akses materi berkorelasi paling kuat dengan nilai (r = {idn(next(c['r'] for c in corr_list if c['fitur'] == 'Akses materi'), 2)}).",
+                 "Buat daftar materi wajib per minggu di LMS dan tampilkan progresnya ke siswa dan wali kelas.", turun, sasaran))
+    low_hand = df.raisedhands < 30
+    turun, sasaran = scenario(low_hand, add_col("raisedhands", 20))
+    rec_masks.append(low_hand)
+    recs.append(("Keterlibatan LMS", f"Tingkatkan partisipasi kelas {sasaran} siswa pasif",
+                 f"{sasaran} siswa mengangkat tangan kurang dari 30 kali, jauh di bawah median siswa Tinggi ({int(ref['raisedhands'])}).",
+                 "Beri peran bergilir: presentasi singkat, tanya jawab terarah, dan poin keaktifan.", turun, sasaran))
+    for t in hot_topics[:2]:
+        m = (df.TopicID == t["nama"])
+        turun, sasaran = scenario(m & (df.VisITedResources < 50), add_col("VisITedResources", 20))
+        rec_masks.append(m)
+        recs.append(("Mata pelajaran", f"Remedial dan materi interaktif untuk mapel {t['nama']}",
+                     f"{idn(t['persen_L'])}% siswa {t['nama']} bernilai Rendah ({t['Rendah']} dari {t['jumlah']} siswa), tertinggi di antara mapel dengan minimal 20 siswa.",
+                     f"Tambah sesi remedial mingguan {t['nama']} dan video pendek di LMS untuk topik yang sering gagal.", turun, int(t["Rendah"])))
+    unsat = df.Puas == 0
+    turun, sasaran = scenario(unsat, set_col("Puas", 1))
+    rec_masks.append(unsat)
+    recs.append(("Peran orang tua", f"Tindak lanjuti {sasaran} orang tua yang kurang puas",
+                 f"{idn(unsat.mean() * 100)}% orang tua menilai sekolah kurang baik; kepuasan wali ikut berkaitan dengan nilai anak.",
+                 "Adakan sesi dengar pendapat per kelas dan tanggapi keluhan utama dalam 2 minggu.", turun, sasaran))
+    # Skor prioritas = bobot bukti kategori × (siswa risiko tinggi yang dijangkau ÷ semua siswa risiko tinggi) × 100
+    BOBOT = {"Kehadiran": 1.0, "Intervensi siswa": 0.95, "Keterlibatan LMS": 0.85, "Peran orang tua": 0.75, "Mata pelajaran": 0.7}
+    total_hr = max(1, int(hr.sum()))
+    rekomendasi = []
+    for (kat, judul, alasan, tindakan, turun, sasaran), mask in zip(recs, rec_masks):
+        jangkau = int((mask & hr).sum())
+        skor = BOBOT[kat] * jangkau / total_hr * 100
+        if kat == "Intervensi siswa":
+            dampak = f"Menjangkau {jangkau} siswa risiko tinggi"
+        elif turun > 0:
+            dampak = f"±{turun} siswa keluar dari risiko tinggi"
+        else:
+            dampak = f"Menjangkau {jangkau} siswa risiko tinggi; efek ke skor kecil"
+        rekomendasi.append({"kategori": kat, "judul": judul, "alasan": alasan, "tindakan": tindakan, "dampak": dampak,
+                            "skor": r(skor, 0), "turun": turun, "sasaran": sasaran, "jangkau": jangkau})
+    rekomendasi.sort(key=lambda d: -d["skor"])
+    for i, rc in enumerate(rekomendasi):
+        rc["id"] = f"R{i + 1:02d}"
+        rc["prioritas"] = "Tinggi" if rc["skor"] >= 70 else ("Sedang" if rc["skor"] >= 35 else "Rendah")
+
     data = {
         "meta": {
             "nama": "Sinau · Academic Intelligence Dashboard",
@@ -336,6 +460,8 @@ def main(src: str, out: str) -> None:
         "segmen": {"k": int(k_best), "silhouette": {str(k): r(v, 3) for k, v in sil.items()}, "daftar": segments},
         "acuan_tinggi": {BEHAVIOR_LABEL[b]: ref[b] for b in BEHAVIOR},
         "rekomendasi_sekolah": school_recs,
+        "kpi_list": kpi_list,
+        "rekomendasi": rekomendasi,
         "students": students,
     }
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -346,6 +472,8 @@ def main(src: str, out: str) -> None:
     print("kpi", {k: v for k, v in kpi.items() if k != "per_semester"})
     print("sim", simulator["cv_acc"], simulator["cv_f1"])
     print("recs", [x["dasar"] for x in school_recs])
+    for rc in rekomendasi: print(rc["id"], rc["prioritas"], rc["skor"], rc["kategori"], "|", rc["judul"], "|", rc["dampak"])
+    print([(k["id"], k["nilai"], k["status"]) for k in kpi_list])
 
 
 if __name__ == "__main__":

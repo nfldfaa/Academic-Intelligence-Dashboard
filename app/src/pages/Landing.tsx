@@ -62,7 +62,7 @@ export default function Landing() {
   const best = data?.model.evaluasi.find((e: { model: string }) => e.model === data.model.terbaik);
 
   return (
-    <div className="landing">
+    <div className="site landing">
       <a href="#isi" className="sr-only">Lewati ke konten</a>
       <header className={`nav ${scrolled ? "scrolled" : ""}`}>
         <div className="wrap nav-in">

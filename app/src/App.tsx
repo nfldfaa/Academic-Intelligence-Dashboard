@@ -15,6 +15,7 @@ const Rekomendasi = lazy(() => import("./dash/Rekomendasi"));
 const Metodologi = lazy(() => import("./dash/Metodologi"));
 
 const S = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
+const D = (el: React.ReactNode) => <Suspense fallback={<div className="empty">Memuat halaman…</div>}>{el}</Suspense>;
 
 export function AppRoutes() {
   return (
@@ -23,13 +24,13 @@ export function AppRoutes() {
       <Route path="/masuk" element={<Login />} />
       <Route path="/presentasi" element={S(<Presentasi />)} />
       <Route path="/dashboard" element={<Layout />}>
-        <Route index element={S(<Overview />)} />
-        <Route path="kpi" element={S(<Kpi />)} />
-        <Route path="visualisasi" element={S(<Visualisasi />)} />
-        <Route path="monitoring" element={S(<Monitoring />)} />
-        <Route path="analisis" element={S(<Analisis />)} />
-        <Route path="rekomendasi" element={S(<Rekomendasi />)} />
-        <Route path="metodologi" element={S(<Metodologi />)} />
+        <Route index element={D(<Overview />)} />
+        <Route path="kpi" element={D(<Kpi />)} />
+        <Route path="visualisasi" element={D(<Visualisasi />)} />
+        <Route path="monitoring" element={D(<Monitoring />)} />
+        <Route path="analisis" element={D(<Analisis />)} />
+        <Route path="rekomendasi" element={D(<Rekomendasi />)} />
+        <Route path="metodologi" element={D(<Metodologi />)} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
