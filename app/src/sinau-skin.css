@@ -264,3 +264,4 @@
 .app .dt-gap { min-width: 20px; text-align: center; color: var(--text3, var(--text2)); font-size: 13px; }
 .app .dt-range { font-family: var(--body); font-size: 13px; color: var(--text2); white-space: nowrap; }
 @media (max-width: 560px) { .app .dt-pager { flex-wrap: wrap; } }
+.app table .link, .app .dt-table .link { white-space: nowrap; }
