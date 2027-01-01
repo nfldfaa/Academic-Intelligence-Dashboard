@@ -140,7 +140,7 @@ export default function Visualisasi() {
               <XAxis type="number" domain={[-1, 1]} tick={c.AX} tickLine={false} axisLine={c.axisLine} />
               <YAxis type="category" dataKey="fitur" tick={{ ...c.AX, fontSize: 11 }} tickLine={false} axisLine={false} width={130} />
               <Tooltip content={<Tip fmt={(v: number) => num(v, 2)} lbl={(p: any) => p.fitur} />} cursor={{ fill: c.cursor }} />
-              <Bar dataKey="r" name="Korelasi" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "JetBrains Mono, monospace", formatter: (v: unknown) => num(Number(v), 2) }}>
+              <Bar dataKey="r" name="Korelasi" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "Outfit Variable, Outfit, sans-serif", formatter: (v: unknown) => num(Number(v), 2) }}>
                 {data.korelasi.map((k: { fitur: string; r: number }) => <Cell key={k.fitur} fill={k.r < 0 ? c.rendah : c.accent} />)}
               </Bar>
             </BarChart>

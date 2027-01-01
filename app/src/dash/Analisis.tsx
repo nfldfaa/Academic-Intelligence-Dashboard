@@ -123,7 +123,7 @@ function Faktor() {
               <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
               <YAxis type="category" dataKey="fitur" width={128} tick={{ ...c.AX, fontSize: 11 }} tickLine={false} axisLine={false} />
               <Tooltip content={<Tip fmt={(v: number) => `${num(v, 1)} poin`} lbl={(p: any) => p.fitur} />} cursor={{ fill: c.cursor }} />
-              <Bar dataKey="nilai" name="Penurunan F1" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "JetBrains Mono, monospace", formatter: (v: unknown) => num(Number(v), 1) }}>
+              <Bar dataKey="nilai" name="Penurunan F1" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "Outfit Variable, Outfit, sans-serif", formatter: (v: unknown) => num(Number(v), 1) }}>
                 {m.importance.slice(0, 8).map((x: any, i: number) => <Cell key={x.fitur} fill={i === 0 ? c.accent : c.muted} />)}
               </Bar>
             </BarChart>
@@ -139,7 +139,7 @@ function Faktor() {
               <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
               <YAxis type="category" dataKey="fitur" width={128} tick={{ ...c.AX, fontSize: 11 }} tickLine={false} axisLine={false} />
               <Tooltip content={<Tip fmt={(v: number) => num(v, 2)} lbl={(p: any) => p.fitur} />} cursor={{ fill: c.cursor }} />
-              <Bar dataKey="nilai" name="Koefisien" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "JetBrains Mono, monospace", formatter: (v: unknown) => num(Number(v), 2) }}>
+              <Bar dataKey="nilai" name="Koefisien" label={{ position: "right", fontSize: 11, fill: c.text2, fontFamily: "Outfit Variable, Outfit, sans-serif", formatter: (v: unknown) => num(Number(v), 2) }}>
                 {coef.map((x: any) => <Cell key={x.fitur} fill={x.nilai > 0 ? c.rendah : c.accent} />)}
               </Bar>
             </BarChart>
@@ -173,7 +173,7 @@ function Segmen() {
               {seg.daftar.map((s: any, i: number) => (
                 <Radar key={s.nama} name={s.nama} dataKey={s.nama} stroke={colors[i]} fill={colors[i]} fillOpacity={0.18} strokeWidth={2} />
               ))}
-              <RLegend wrapperStyle={{ fontSize: 12, fontFamily: "JetBrains Mono, monospace" }} />
+              <RLegend wrapperStyle={{ fontSize: 12, fontFamily: "Outfit Variable, Outfit, sans-serif" }} />
               <Tooltip content={<Tip fmt={(v: number) => num(v, 1)} lbl={(p: any) => p.metrik} />} />
             </RadarChart>
           </ResponsiveContainer>

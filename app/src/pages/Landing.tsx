@@ -29,9 +29,14 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
       setIn(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setIn(true), io.disconnect()), { threshold: 0.12 });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setIn(true), io.disconnect()), { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    // cadangan: konten tetap tampil walau pengamat tidak terpicu (cetak, tangkapan layar penuh)
+    const t = window.setTimeout(() => setIn(true), 2500);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(t);
+    };
   }, []);
   return (
     <div ref={ref} className={`reveal ${inView ? "in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
@@ -60,7 +65,7 @@ export default function Landing() {
   }, []);
 
   const k = data?.kpi;
-  const top: Student[] = data ? [...data.students].sort((a: Student, b: Student) => b.risiko - a.risiko).slice(0, 4) : [];
+  const top: Student[] = data ? [...data.students].sort((a: Student, b: Student) => b.risiko - a.risiko).slice(0, 5) : [];
   const hist: number[] = data ? data.hist_engagement.map((h: Record<string, number>) => h.Rendah + h.Sedang + h.Tinggi) : [3, 5, 7, 6, 8, 9, 7, 6, 4, 2];
   const best = data?.model.evaluasi.find((e: { model: string }) => e.model === data.model.terbaik);
 
@@ -141,6 +146,10 @@ export default function Landing() {
                   ))}
                   {!data && <div className="muted sm" style={{ padding: 20 }}>Memuat data…</div>}
                 </div>
+                <Link to="/masuk" className="phone-foot">
+                  <span>Lihat {k ? k.risiko_tinggi : "semua"} siswa dan tindakannya di dashboard</span>
+                  <ArrowRightIcon size={16} />
+                </Link>
               </Reveal>
             </div>
 

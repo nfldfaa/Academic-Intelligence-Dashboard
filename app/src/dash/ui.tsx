@@ -10,14 +10,14 @@ import { useData, useTheme } from "../lib";
 /* ---------- warna grafik per tema ---------- */
 const PALETTE = {
   light: {
-    accent: "#6a4ee0", tinggi: "#6a4ee0", sedang: "#e29a2f", rendah: "#dc3f66", s3: "#1f9e89",
-    ink: "#1a1a1a", text2: "#5c5c5c", text3: "#8a8a8a", muted: "#cfcfcf", grid: "#ececec", axis: "#cfcfcf",
-    cursor: "rgba(26,26,26,0.04)", surface: "#ffffff", bad: "#d7263d", good: "#1b8a3a", warn: "#b97800", ref: "#1a1a1a", off: "#e6e6e6",
+    accent: "#8e9cdb", tinggi: "#6c7ce0", sedang: "#c9a6e0", rendah: "#e3608e", s3: "#f08daf",
+    ink: "#1b1a1f", text2: "#6f6c78", text3: "#9d9aa6", muted: "#d9d6e0", grid: "#ebe9ef", axis: "#e0dee6",
+    cursor: "rgba(27,26,31,0.04)", surface: "#fafafc", bad: "#d8466f", good: "#3f6fc7", warn: "#9a6bb8", ref: "#1b1a1f", off: "#ecebf2",
   },
   dark: {
-    accent: "#9b85ff", tinggi: "#9b85ff", sedang: "#f2b24f", rendah: "#ff6f93", s3: "#1fa88e",
-    ink: "#f2f2f2", text2: "#a3a3a3", text3: "#7a7a7a", muted: "#3a3a3a", grid: "#232323", axis: "#333333",
-    cursor: "rgba(255,255,255,0.04)", surface: "#111111", bad: "#ff6b7f", good: "#34c76f", warn: "#f2a33a", ref: "#a3a3a3", off: "#2a2a2a",
+    accent: "#a9b4f0", tinggi: "#8f9dff", sedang: "#d7b6ec", rendah: "#ff7eaa", s3: "#f5a3c1",
+    ink: "#f4f2f7", text2: "#b3afbd", text3: "#85818f", muted: "#3a3842", grid: "#2a2830", axis: "#34323b",
+    cursor: "rgba(255,255,255,0.04)", surface: "#17161b", bad: "#ff7eaa", good: "#8f9dff", warn: "#d7b6ec", ref: "#b3afbd", off: "#2c2a33",
   },
 };
 export function useChart() {
@@ -27,7 +27,7 @@ export function useChart() {
     return {
       ...c,
       kelas: { Tinggi: c.tinggi, Sedang: c.sedang, Rendah: c.rendah } as Record<string, string>,
-      AX: { fill: c.text3, fontSize: 10, fontFamily: "JetBrains Mono, monospace" },
+      AX: { fill: c.text3, fontSize: 12, fontFamily: "Outfit Variable, Outfit, sans-serif" },
       GRID: { stroke: c.grid, vertical: false },
       axisLine: { stroke: c.axis },
     };
@@ -67,7 +67,7 @@ export function ClassTag({ c }: { c: "L" | "M" | "H" }) {
   const color = c === "H" ? "var(--c-tinggi)" : c === "M" ? "var(--c-sedang)" : "var(--c-rendah)";
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-      <i style={{ width: 8, height: 8, background: color, display: "inline-block" }} />
+      <i style={{ width: 8, height: 8, borderRadius: "50%", background: color, display: "inline-block" }} />
       {KELAS[c]}
     </span>
   );
