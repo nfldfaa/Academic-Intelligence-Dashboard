@@ -32,7 +32,7 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setIn(true), io.disconnect()), { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     io.observe(el);
     // cadangan: konten tetap tampil walau pengamat tidak terpicu (cetak, tangkapan layar penuh)
-    const t = window.setTimeout(() => setIn(true), 2500);
+    const t = window.setTimeout(() => setIn(true), 1200);
     return () => {
       io.disconnect();
       window.clearTimeout(t);
@@ -153,7 +153,7 @@ export default function Landing() {
               </Reveal>
             </div>
 
-            <div className="bento" style={{ gridTemplateColumns: "1fr 1.6fr 1fr" }}>
+            <div className="bento bento-3">
               <Reveal className="card" delay={60}>
                 <p className="muted" style={{ textAlign: "center" }}>Keterlibatan LMS</p>
                 <div className="stat-big num" style={{ textAlign: "center", margin: "10px 0 4px" }}>

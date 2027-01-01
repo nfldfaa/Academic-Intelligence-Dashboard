@@ -75,6 +75,7 @@
 
 /* ---------- kerangka ---------- */
 .app { grid-template-columns: var(--sbw) minmax(0, 1fr); }
+@media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
 .app .side { background: transparent; border-right: 0; padding: 16px 0 16px 16px; height: 100vh; overflow: visible; }
 .app .side-head, .app .side-nav, .app .side-foot { background: var(--surface); }
 .app .side-head { height: auto; padding: 20px 20px 14px; border-bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }
@@ -231,7 +232,7 @@
 
 /* ---------- HP ---------- */
 @media (max-width: 899px) {
-  .app .side { padding: 0; background: var(--surface); }
+  .app .side { padding: 0; background: var(--surface); overflow: hidden; }
   .app .side-head, .app .side-foot { border-radius: 0; box-shadow: none; }
   .app .topbar { padding: 0 16px; position: sticky; top: 0; background: var(--bg); z-index: 20; }
   .app .content { padding: 4px 16px 104px; }
