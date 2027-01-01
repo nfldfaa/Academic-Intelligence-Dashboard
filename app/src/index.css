@@ -223,7 +223,7 @@ img, svg { display: block; }
   .site.login { grid-template-columns: 1fr; }
   .site .login-art { min-height: 260px; }
   .site .nav-links { display: none; }
-  .site .nav-in .btn-ghost { margin-left: auto; }
+  .site .nav-in .btn-ghost, .site .nav-in > .btn { margin-left: auto; }
 }
 @media (max-width: 600px) {
   body { font-size: 14.5px; }
